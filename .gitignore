@@ -1,0 +1,43 @@
+# Python 및 로컬 개발 환경
+__pycache__/
+*.py[cod]
+.venv/
+.venv*/
+venv/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# 실제 환경 설정과 자격 증명
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+secrets.json
+actions-runner/
+
+# 개인 데이터와 실행 산출물
+data/
+logs/
+artifacts/
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.log
+*.zip
+
+# 편집기 및 운영체제
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

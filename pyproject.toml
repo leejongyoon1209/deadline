@@ -1,0 +1,11 @@
+# 초기 설정: 패키지 배포 설정이나 서비스 구현은 포함하지 않는다.
+[tool.pytest.ini_options]
+minversion = "9.2"
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "--strict-config --strict-markers"
+markers = [
+    "unit: DB와 네트워크 없이 수행하는 순수 로직 검사",
+    "integration: 임시 SQLite와 프로세스 내부 API 검사",
+    "deployment: 주입한 외부 의존성으로 배포 제어를 검사",
+]
