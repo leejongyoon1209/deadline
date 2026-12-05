@@ -2,7 +2,7 @@
 
 import re
 from dataclasses import dataclass
-from datetime import date, datetime, time, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from typing import Literal
 from zoneinfo import ZoneInfo
 
@@ -49,16 +49,26 @@ def parse_deadline(due_date: str, due_time: str | None = None) -> Deadline:
 
 
 def assignment_status(due_at: datetime, is_submitted: bool, now: datetime) -> str:
-    raise NotImplementedError
+    if now.utcoffset() is None or due_at.utcoffset() is None:
+        raise ValueError("시간대가 있는 시각이 필요합니다.")
+    if is_submitted:
+        return "completed"
+    remaining = due_at.astimezone(timezone.utc) - now.astimezone(timezone.utc)
+    if remaining < timedelta(0):
+        return "overdue"
+    return "urgent" if remaining <= timedelta(hours=72) else "active"
 
 
 def d_day(due_at: datetime, now: datetime) -> int:
-    raise NotImplementedError
+    if now.utcoffset() is None or due_at.utcoffset() is None:
+        raise ValueError("시간대가 있는 시각이 필요합니다.")
+    seoul = ZoneInfo("Asia/Seoul")
+    return (due_at.astimezone(seoul).date() - now.astimezone(seoul).date()).days
 
 
 def sort_assignments(tasks: list[dict]) -> list[dict]:
-    raise NotImplementedError
+    return sorted(tasks, key=lambda t: (bool(t["is_submitted"]), t["due_at_utc"], t["id"]))
 
 
 def checklist_progress(items: list[dict]) -> int:
-    raise NotImplementedError
+    return sum(bool(i["is_done"]) for i in items) * 100 // len(items) if items else 0
