@@ -1,3 +1,4 @@
+name: deadline-hw6
 services:
   deadline:
     image: ${DEADLINE_IMAGE:-deadline-hw6:local}
