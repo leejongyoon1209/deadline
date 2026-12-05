@@ -1,12 +1,10 @@
-"""STEP 1 RED를 위한 호출 계약만 선언한다. 업무 규칙은 미구현이다.
+"""제목과 서울 기준 마감 입력을 검증하는 순수 도메인 로직."""
 
-이 파일과 패키지 표식은 테스트와 분리한 준비 커밋 대상이다.
-잘못된 입력의 ValueError 검증·정규화는 GREEN에서 구현한다.
-"""
-
+import re
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime, time, timezone
 from typing import Literal
+from zoneinfo import ZoneInfo
 
 
 @dataclass(frozen=True)
@@ -18,10 +16,33 @@ class Deadline:
 
 
 def normalize_title(title: str) -> str:
-    """앞뒤 공백을 정리하고 빈 제목이면 ValueError를 발생시킬 계약이다."""
-    raise NotImplementedError("RED 준비: 제목 검증은 아직 구현하지 않았습니다.")
+    """앞뒤 공백을 제거하고 결과가 비면 ValueError를 발생시킨다."""
+    normalized = title.strip()
+    if not normalized:
+        raise ValueError("과제 제목은 비어 있을 수 없습니다.")
+    return normalized
 
 
 def parse_deadline(due_date: str, due_time: str | None = None) -> Deadline:
-    """서울 기준 고정 형식 입력을 검증하고 UTC 결과를 반환할 계약이다."""
-    raise NotImplementedError("RED 준비: 마감일 검증은 아직 구현하지 않았습니다.")
+    """고정 형식의 날짜·시각을 검증하고 UTC 시각과 입력 종류를 반환한다."""
+    if re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", due_date) is None:
+        raise ValueError("날짜는 YYYY-MM-DD 형식이어야 합니다.")
+    parsed_date = date.fromisoformat(due_date)
+
+    due_kind: Literal["date", "datetime"]
+    if due_time is None:
+        parsed_time = time.max
+        due_kind = "date"
+    else:
+        if re.fullmatch(r"[0-9]{2}:[0-9]{2}(?::[0-9]{2})?", due_time) is None:
+            raise ValueError("시각은 HH:MM 또는 HH:MM:SS 형식이어야 합니다.")
+        parsed_time = time.fromisoformat(due_time)
+        due_kind = "datetime"
+
+    local_deadline = datetime.combine(
+        parsed_date, parsed_time, tzinfo=ZoneInfo("Asia/Seoul")
+    )
+    return Deadline(
+        due_at_utc=local_deadline.astimezone(timezone.utc),
+        due_kind=due_kind,
+    )
