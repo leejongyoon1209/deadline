@@ -1,4 +1,6 @@
 # 초기 .venv에서 설치를 확인한 개발 의존성이다. 런타임 의존성 목록은 아니다.
+-r requirements.txt
+PyYAML==6.0.3
 # 직접 의존성: pytest, tzdata. 아래에는 전이 의존성도 고정했다.
 colorama==0.4.6; sys_platform == "win32"
 iniconfig==2.3.1
