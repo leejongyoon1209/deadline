@@ -46,3 +46,19 @@ def parse_deadline(due_date: str, due_time: str | None = None) -> Deadline:
         due_at_utc=local_deadline.astimezone(timezone.utc),
         due_kind=due_kind,
     )
+
+
+def assignment_status(due_at: datetime, is_submitted: bool, now: datetime) -> str:
+    raise NotImplementedError
+
+
+def d_day(due_at: datetime, now: datetime) -> int:
+    raise NotImplementedError
+
+
+def sort_assignments(tasks: list[dict]) -> list[dict]:
+    raise NotImplementedError
+
+
+def checklist_progress(items: list[dict]) -> int:
+    raise NotImplementedError
