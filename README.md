@@ -1,112 +1,90 @@
-# DEADLINE — AI 기반 과제·일정 관리
+# DEADLINE
 
-교수님의 공지사항에서 과제명, 선택 과목명, 마감일, 제출 방법, 요구사항을 추출하고 사용자가 확인·수정한 뒤 등록하는 개인용 웹 서비스다.
+공지사항을 검토 가능한 과제 후보로 바꾸는 개인용 과제·일정 관리 MVP다. **실제 작동하는 로컬 서비스**를 구현했다. 과목명, 마감·D-day·진행률, 제출 완료와 운영 통계를 한 대시보드에서 관리한다.
 
-**현재 단계는 초기 설정이다. 서비스 코드, 테스트 코드, Docker 이미지, 워크플로는 아직 없다. 실행 가능한 웹 서비스로 설명하지 않는다.**
+![실제 로컬 실행 화면](docs/evidence/dashboard.jpg)
 
-## 문서
+화면의 두 과제는 기능 검증용 비민감 예시다. 실제 교수 공지나 실제 LLM 성공 사례가 아니다.
 
-- [에이전트 규칙](AGENTS.md)
-- [개발 전 설계](docs/design.md): 시간 경계, 스키마, LLM·Fallback 계약, 접근 제한
-- [개발 계획](docs/plan.md): 환경 조사, TDD 중단점, 실제 LLM 검증, 배포 및 제출 증빙
+## 빠른 실행
 
-## 목표 기능과 기술
-
-- 공지 분석, 원문 근거 검토, 과제 등록·조회·수정·삭제
-- 선택 과목명 입력과 대시보드 표시
-- 마감 임박·기한 초과·제출 완료, D-day, 체크리스트 진행률
-- LLM 실패 시 규칙 기반 Fallback과 운영 통계
-- FastAPI, HTML/CSS/JavaScript, SQLite, pytest
-- ChatKHU OpenAI-compatible API, Docker, GitHub Actions, Docker Hub
-
-계정·다중 사용자·알림·LMS 연동은 MVP 범위에 포함하지 않는다. 공개 인터넷에 인증 없이 노출하지 않고, 로컬 접속 또는 통제된 SSH/VPN 접속을 사용한다.
-
-## 초기 개발 환경 구성
-
-초기 확인 환경은 Windows, Python 3.13.5다. 프로젝트 전용 `.venv`를 사용한다. 시스템에 설치된 FastAPI 등을 프로젝트 의존성이 갖춰졌다는 근거로 사용하지 않는다.
-
-PowerShell에서 다음을 실행한다.
+확인 환경: Windows / Python 3.13.5. 새 가상환경에서 설치한다.
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-.\.venv\Scripts\python.exe -m pip check
-.\.venv\Scripts\python.exe -m pytest --version
-.\.venv\Scripts\python.exe -m pytest --collect-only -q tests
+.\.venv\Scripts\python.exe -m uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8016
 ```
 
-지금은 테스트가 없으므로 마지막 명령은 `no tests collected`, 종료 코드 5가 예상된다. 이는 초기 상태 설명이며 RED 또는 GREEN 증거가 아니다. 첫 테스트는 초기 커밋 완료와 사용자의 RED 진행 확인 이후 작성한다.
+[로컬 대시보드](http://127.0.0.1:8016)와 [Health](http://127.0.0.1:8016/health)를 연다. 다른 포트를 사용하려면 `--port`를 바꾼다. Linux/macOS에서는 `.venv/bin/python`을 사용하되 별도 사람의 재현 검증은 아직 미실시다. 로컬 가상환경 재생성·설치 검증과 타인의 실행은 구분한다.
 
-Linux/macOS에서는 `.venv/bin/python`을 사용한다. 해당 운영체제와 다른 사용자의 재현은 아직 검증하지 않았다. 패키지 설치에는 패키지 저장소 접근이 필요하다. 실제 서비스 실행 명령은 구현·검증 후 추가한다.
+기본 DB는 `data/deadline.sqlite3`다. `DATABASE_PATH` 환경 변수로 변경할 수 있다. `.env`를 로컬 앱이 자동으로 읽지는 않는다. 운영 설정은 프로세스 환경 변수로 주입한다. Compose는 `.env`의 치환 값을 사용할 수 있다. 환경 변수 `DEPLOYED_COMMIT`이 없으면 Health는 `local-unverified`로 표시한다.
 
-## 연결 설정 계약
+## 사용 흐름
 
-`.env.example`은 형식 예제이며 현재 이를 읽는 서비스 코드는 없다. 실제 키를 예제 파일에 넣지 않는다.
+1. 공지를 붙여 넣거나 예시 입력을 누른다.
+2. 분석 결과의 원문·근거와 날짜를 확인하고 수정한다. 과목명은 선택이다.
+3. 확인하고 등록을 누른 뒤에만 과제가 저장된다. 직접 등록도 가능하다.
+4. 체크리스트·진행률·제출 완료를 관리하고 과제를 수정·삭제한다.
+5. LLM 운영 통계에서 호출·실패·검증 제외·Fallback을 확인한다.
 
-| 설정 | 의미 | 현재 확인 상태 |
-|---|---|---|
-| `FACTCHAT_API_KEY` | ChatKHU 인증 키 | 초기 조사 프로세스에 없음. 값은 조회·기록하지 않음 |
-| `CHATKHU_BASE_URL` | 확인된 API 주소 | 미확인, 예제 값 비움 |
-| `CHATKHU_MODEL` | 확인된 model ID | 미확인, 예제 값 비움 |
-| `TZ` | 입력·표시 시간대 | `Asia/Seoul` |
-| `DATABASE_PATH` | SQLite 위치 | 로컬 예시만 있음. DB는 아직 생성하지 않음 |
-| `DEPLOYED_COMMIT` | 실제 배포 commit SHA | 아직 배포하지 않음 |
+Fallback의 첫 줄 제목 등은 후보이므로 반드시 확인한다. 연도·마감이 불확실하면 직접 입력한다. 여러 날짜 또는 지원하지 않는 명시적 시간대는 자동 확정하지 않는다. 삭제에는 복원 기능이 없으므로 개인 데이터를 주의해서 관리한다.
 
-실제 LLM은 일반 pytest에서 호출하지 않는다. Mock 검증 후 별도 단계에서 실제 공지 3~5건을 분석하고 결과·근거·운영 통계를 기록한다. 키가 없으면 실제 API 검증을 완료했다고 보고하지 않는다.
+## 핵심 규칙
 
-## Git 초기화와 작업 방식
-
-현재 폴더는 새 프로젝트이며 아직 Git 저장소가 아니다. 기존 HW3 저장소에 덮어쓰거나 그 remote를 자동 재사용하지 않는다. 에이전트는 커밋·push를 실행하지 않는다.
-
-초기 설정 결과를 검토한 사용자가 아래 명령으로 기준 커밋을 만든다. 저장소 링크가 정해지지 않아 remote 추가와 push 명령은 포함하지 않는다.
-
-```powershell
-Set-Location -LiteralPath 'C:\Users\bidak\오픈소스'
-git init -b main
-$initialFiles = @(
-    '.gitignore', '.dockerignore', '.env.example',
-    'AGENTS.md', 'README.md', 'pyproject.toml', 'requirements-dev.txt',
-    'docs/design.md', 'docs/plan.md',
-    'docs/evidence/.gitkeep', 'docs/reviews/.gitkeep',
-    'app/domain/.gitkeep', 'app/services/.gitkeep',
-    'app/adapters/.gitkeep', 'app/static/.gitkeep',
-    'tests/unit/.gitkeep', 'tests/integration/.gitkeep',
-    'tests/deployment/.gitkeep', 'migrations/.gitkeep',
-    'scripts/.gitkeep', '.github/workflows/.gitkeep'
-)
-git add -- $initialFiles
-git diff --cached --check
-git diff --cached --stat
-git diff --cached --name-only
-git status --short
-```
-
-위 목록과 staged diff를 검토해 실제 키·`.venv`·데이터가 없는지 확인한 뒤 진행한다. 검사 명령에 오류가 있으면 먼저 해결한다.
-
-```powershell
-git commit -m "chore: initialize deadline project"
-git switch -c feat/assignment-validation
-git status --short --branch
-```
-
-초기 커밋만 main의 기준점으로 둔다. 이후 핵심 기능은 feature branch에서 테스트 커밋과 구현 커밋을 분리하고 PR로 병합한다. 첫 RED는 사용자 확인 이후 시작한다. RED 후에도 테스트 커밋과 GREEN 진행 확인을 다시 기다린다.
-
-## HW3와 배포 상태
-
-기존 HW3 자료에서 Windows Self-hosted Runner 폴더와 CI/CD 설정 흔적을 확인했다. 현재 Docker CLI는 설치되어 있지만 엔진 연결은 실패했다. Runner 서비스 조회는 권한 제한으로 실패했으며 온라인 상태는 미확인이다. 기존 운영 서비스는 변경하지 않았다.
-
-배포 방식은 HW3 환경의 실제 사용 가능성을 확인한 후 결정한다. 새 서비스용 포트·컨테이너·Volume을 분리하고, 실제 배포 워크플로의 build·deploy가 테스트 실패로 차단된 증거를 확보한다. 단순 브랜치 조건의 skip은 증거로 인정하지 않는다.
-
-## 검증 및 제출 상태
-
-| 항목 | 현재 상태 |
+| 항목 | 동작 |
 |---|---|
-| 로컬 pytest 설치·설정 | 설치·설정 확인 완료. 수집 0건·종료 코드 5, 업무 테스트 없음 |
-| 다른 사용자의 README 실행 | 미실시 |
-| 실제 LLM·Fallback 실행 | 미실시 |
-| 서비스 실행·배포·롤백 | 미실시 |
-| GitHub Repository 및 병합 PR 링크 | 미정 |
-| 서브에이전트 리뷰·수정 커밋 | 미실시 |
-| 2페이지 보고서·제출 ZIP | 미작성 |
+| 제목 | 앞뒤 공백 제거, 빈 값 거부 |
+| 날짜·시각 | YYYY-MM-DD / HH:MM / HH:MM:SS, 실제 달력 검증 |
+| 날짜만 입력 | 서울 당일 23:59:59.999999까지 |
+| 기한 초과 | 현재 시각이 마감 시각보다 클 때 |
+| 마감 임박 | 미완료이며 남은 시간 0~72시간, 양 끝 포함 |
+| 완료 | 제출 완료 표시가 우선, 체크리스트 100%와 별개 |
+| D-day | 서울 달력 날짜 차이 |
+| 정렬 | 미완료 먼저, 마감·ID 순 |
+| 진행률 | 완료/전체, 빈 목록 0%, 표시 정수 버림 |
 
-최종 제출물과 검증 절차는 [개발 계획](docs/plan.md)에 명시한다. 확인하지 않은 성공·오류·실행 결과는 작성하지 않는다.
+## LLM과 Fallback
+
+필수 설정은 `FACTCHAT_API_KEY`, `CHATKHU_BASE_URL`, `CHATKHU_MODEL`이다. 키·모델이 없으면 Fallback으로 실행 가능하다. 키를 채팅·코드·커밋에 넣지 않는다.
+
+제공사 공개 문서에서 OpenAI 호환 base URL `https://factchat-cloud.mindlogic.ai/v1/gateway`와 Chat Completions 형식을 확인했다. 사용자 학교 계정에 적용되는 키와 사용 가능한 model ID는 아직 확인하지 못했다. [제공사 개요](https://docs.mindlogic.ai/docs/khu/api-gateway/getting-started/overview), [API 계약](https://docs.mindlogic.ai/docs/general/api-gateway/reference/chat-completions), [모델 확인](https://docs.mindlogic.ai/docs/general/api-gateway/getting-started/models)을 참고한다. 임의의 기본 model을 설정하지 않는다.
+
+LLM 응답의 JSON·필드·원문 인용·값·날짜를 Python으로 검증한다. 중복 요구사항은 제거한다. JSON 구문 오류만 한 번 재시도하며 호출 실패 시 Fallback을 사용한다. 시간대 변환·상태·진행률은 Python이 계산한다. 실제 키 미설정으로 실호출 3~5건 비교는 미실시다. 검증 방법과 남은 증거는 [실행 기록](docs/evidence/verification.md)에 있다.
+
+## 테스트와 TDD
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+82개 테스트 통과를 확인했다. 기존 첫 34개 테스트는 변경하지 않았다. 테스트는 가짜 provider·httpx MockTransport·임시 SQLite·프로세스 내부 TestClient를 사용한다. 실제 LLM과 외부 네트워크를 호출하지 않는다. Starlette/AnyIO의 비차단 deprecation warning 1건이 있으며 현재 의존성을 고정했다.
+
+[실제 RED/GREEN·커밋 대응](docs/evidence/tdd.md), [규칙·테스트 표](docs/evidence/verification.md), [실제 리뷰](docs/reviews/results.md)를 참고한다. 테스트와 구현은 별도 커밋이며 review 회귀 테스트도 수정 전에 커밋했다.
+
+## Docker와 접근 제한
+
+```powershell
+docker compose up -d --build
+docker compose ps
+```
+
+Docker 접속 주소는 [127.0.0.1:8000](http://127.0.0.1:8000)이다. 로컬 Uvicorn과 포트가 다르다. Compose 이름을 명시해 한글 폴더에서도 구성 검사를 통과했다. `deadline-hw6-data` Volume이 DB를 보관한다. `docker compose down -v`는 데이터를 삭제하므로 재배포 절차에서 사용하지 않는다.
+
+현재 환경에서 엔진 연결이 실패하여 이미지 build·컨테이너 실행·Volume 재배포·실제 rollback은 미검증이다. [배포 문서](docs/deployment.md)를 따른다. 기존 HW3의 Windows Runner·설정 흔적은 발견했지만 현재 재사용 가능 여부는 미확인이다.
+
+서비스에는 로그인 기능이 없다. 호스트 게시 주소를 loopback으로 제한하고 원격 개인 접속은 SSH 터널 또는 통제된 VPN을 사용한다. 공개 인터넷에 무인증으로 노출하지 않는다. 사용자 텍스트는 DOM textContent로 표시하고 SQL 값은 매개변수화한다. 변경 요청의 Origin과 JSON 형식을 검사한다.
+
+## GitHub와 배포
+
+현재 feature branch는 `feat/assignment-validation`이다. 원격 저장소 생성·push·PR·병합은 수행하지 않았다. 저장소와 PR 링크는 승인 후 실제 값으로 추가한다.
+
+workflow는 PR의 test와 main의 test→build→deploy를 구성한다. test 실패는 needs로 실제 build/deploy를 막는다. 배포는 Windows Self-hosted Runner용이며 API 키는 deploy에만 전달한다. main 병합 후 정상 배포를 수행한다. 실제 차단·성공 화면은 아직 없으며 브랜치 조건만으로 skip된 화면을 증거로 사용하지 않는다.
+
+## 문서와 제출
+
+- [AGENTS](AGENTS.md), [개발 전 설계](docs/design.md), [자율 개발 계획](docs/plan.md)
+- [실행 검증 및 남은 작업](docs/evidence/verification.md), [배포](docs/deployment.md)
+- [2페이지 보고서](output/pdf/HW6_report.pdf)
+
+다른 사용자의 README 실행, 실제 LLM, 실제 Docker·원격 배포, Repository·병합 PR 링크는 외부 확인이 남았다. 제출 ZIP은 실제 학번·이름을 확인한 후 파일명을 확정해야 한다. .env·키·개인 DB·.git·.venv·Runner·캐시는 제출하지 않는다.
