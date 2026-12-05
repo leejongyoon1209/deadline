@@ -9,6 +9,10 @@ class DockerFake:
         self.pull_error = pull_error
     def __call__(self, args):
         self.commands.append(args)
+        if args[:2] == ['image', 'inspect']:
+            return 'new-commit'
+        if args[0] == 'ps':
+            return 'deadline-hw6' if self.existing else ''
         if args[0] == 'pull' and self.pull_error:
             raise RuntimeError('pull failed')
         if args[0] == 'inspect':
