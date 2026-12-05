@@ -8,6 +8,10 @@ FIELDS = ('title', 'course', 'due_date', 'due_time', 'submission_method')
 def empty_fields():
     return {**dict.fromkeys(FIELDS), 'checklist': [], 'evidence': {}}
 
+def foreign_timezone(text):
+    """지원하지 않는 명시적 시간대는 조용히 서울로 바꾸지 않는다."""
+    return bool(re.search(r'\b(?:UTC|GMT|PST|PDT|EST|EDT|CET|CEST)\b|[+-]\d{2}:\d{2}\b|(?:America|Europe|Australia|Pacific|Asia)/(?!Seoul\b)[A-Za-z_]+', text, re.I))
+
 def dates_in(text):
     found = []
     for match in re.finditer(r'(?<!\d)(\d{4})\s*(?:[-./]|년)\s*(\d{1,2})\s*(?:[-./]|월)\s*(\d{1,2})(?:일)?(?!\d)', text):
@@ -26,6 +30,8 @@ def validate_extraction(notice: str, payload: dict) -> tuple[dict, int]:
     result = empty_fields()
     excluded = 0
     def grounded(candidate, field):
+        if field in ('due_date', 'due_time') and foreign_timezone(notice):
+            return None
         if not isinstance(candidate, dict):
             return None
         value, quote = candidate.get('value'), candidate.get('evidence_quote')
@@ -68,6 +74,7 @@ def validate_extraction(notice: str, payload: dict) -> tuple[dict, int]:
             continue
         seen.add(identity)
         result['checklist'].append(valid[0])
+        result['evidence'].setdefault('checklist', []).append(valid[1])
     return result, excluded
 
 def fallback_extract(notice: str) -> dict:
@@ -76,15 +83,17 @@ def fallback_extract(notice: str) -> dict:
     if lines:
         result['title'] = lines[0][:200]
         result['evidence']['title'] = lines[0]
-    dates = dates_in(notice)
+    dates = [] if foreign_timezone(notice) else dates_in(notice)
     if len(dates) == 1:
         result['due_date'] = dates[0]
+        result['evidence']['due_date'] = next(line for line in lines if dates[0] in dates_in(line))
         times = set(re.findall(r'(?<!\d)[0-2]\d:[0-5]\d(?::[0-5]\d)?(?![\d:])', notice))
         if len(times) == 1:
             candidate = times.pop()
             try:
                 parse_deadline(dates[0], candidate)
                 result['due_time'] = candidate
+                result['evidence']['due_time'] = next(line for line in lines if candidate in line)
             except ValueError:
                 pass
     for field, pattern in [('course', r'^과목\s*[:：]\s*(.+)$'), ('submission_method', r'^제출(?:\s*방법)?\s*[:：]\s*(.+)$')]:
@@ -96,6 +105,7 @@ def fallback_extract(notice: str) -> dict:
         match = re.match(r'(?:[-*•]|\d+[.)])\s+(.+)', line)
         if match and match[1] not in result['checklist']:
             result['checklist'].append(match[1])
+            result['evidence'].setdefault('checklist', []).append(line)
     return result
 
 def analyze_notice(notice: str, call=None) -> dict:

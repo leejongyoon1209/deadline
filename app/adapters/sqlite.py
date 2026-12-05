@@ -87,6 +87,9 @@ class Store:
         self.get(task_id)
         with self.connect() as db:
             if item_id is None:
+                db.execute('BEGIN IMMEDIATE')
+                if db.execute('SELECT count(*) FROM checklist_items WHERE task_id=?', (task_id,)).fetchone()[0] >= 100:
+                    raise ValueError('체크리스트는 과제당 최대 100개입니다.')
                 position = db.execute('SELECT COALESCE(MAX(position),-1)+1 FROM checklist_items WHERE task_id=?', (task_id,)).fetchone()[0]
                 item_id = db.execute('INSERT INTO checklist_items(task_id,text,is_done,position) VALUES(?,?,?,?)',
                                      (task_id, normalize_title(data['text']), int(data['is_done']), position)).lastrowid

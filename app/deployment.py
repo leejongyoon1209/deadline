@@ -12,9 +12,15 @@ def deploy(image, commit, run, health, wait=lambda: None, env_file=None, port=80
     base = f'http://127.0.0.1:{port}/health'
     previous = name + '-previous'
     run(['pull', image])
-    try:
+    revision = run(['image', 'inspect', '--format', '{{index .Config.Labels "org.opencontainers.image.revision"}}', image]).strip()
+    if revision != commit:
+        raise RuntimeError('이미지의 실제 빌드 SHA가 배포 대상과 다릅니다.')
+    existing = run(['ps', '-a', '--format', '{{.Names}}', '--filter', f'name=^/{name}$']).splitlines()
+    if name in existing:
         old_commit = run(['inspect', '--format', '{{index .Config.Labels "deadline.commit"}}', name]).strip()
-    except RuntimeError:
+        if not old_commit or old_commit == '<no value>':
+            raise RuntimeError('기존 컨테이너의 소유 라벨을 확인할 수 없습니다.')
+    else:
         old_commit = None
     if old_commit and (old_commit == '<no value>' or not health(base, old_commit)):
         raise RuntimeError('이전 컨테이너의 정상 상태·소유 라벨을 확인할 수 없습니다.')

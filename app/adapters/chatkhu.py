@@ -21,7 +21,7 @@ def make_chatkhu_call(api_key: str, base_url: str, model: str, transport=None):
         with httpx.Client(timeout=20, transport=transport, trust_env=False, follow_redirects=False) as client:
             with client.stream('POST', base_url.rstrip('/') + '/chat/completions',
                                headers={'Authorization': f'Bearer {api_key}'},
-                               json={'model': model, 'temperature': 0,
+                               json={'model': model,
                                      'messages': [{'role': 'system', 'content': instruction}, {'role': 'user', 'content': notice}]}) as response:
                 response.raise_for_status()
                 body = bytearray()
