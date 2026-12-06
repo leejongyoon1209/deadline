@@ -22,3 +22,7 @@
 | pipeline | GREEN | 76 | 76 | 0 | 0/0 | 60ae240 |
 | review-regressions | RED | 82 | 76 | 6 | 0/0 | 6289386 |
 | review-regressions | GREEN | 82 | 82 | 0 | 0/0 | 109415b |
+| windows-deploy-python (선택 테스트) | RED | 2 | 1 | 1 | 0/0 | 248dbfe |
+| windows-deploy-python (전체) | GREEN | 83 | 83 | 0 | 0/0 | 0249333 |
+
+Windows 배포 회귀는 [실제 RED/GREEN 기록](windows-deploy-python.md), 이후 원격 CI·최종 83개 재검증은 [최종 확인](final-verification.md)에 있다. 기존 테스트나 당시 실행 수치는 변경하지 않았다.

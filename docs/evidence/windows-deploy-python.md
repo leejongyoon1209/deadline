@@ -2,6 +2,8 @@
 
 확인일: 2026-12-06, Asia/Seoul.
 
+후속 확인: PR #2 병합 후 main `9ed7913`의 실제 [Actions #5](https://github.com/leejongyoon1209/deadline/actions/runs/47628875599)·[#7](https://github.com/leejongyoon1209/deadline/actions/runs/47630007832)에서 기존 Python/Docker 점검과 deploy가 성공했다. 아래의 원격 미확인 표시는 수정 당시의 기록이며, 최신 결과는 [최종 검증](final-verification.md)에 있다.
+
 ## 원인과 수정 범위
 
 사용자 제공 실행 결과: [저장소](https://github.com/leejongyoon1209/deadline)의 PR #1 병합 후 main `eba5610`에서 test와 build는 성공했고 Self-hosted Runner도 연결됐지만, deploy의 setup-python이 Python 3.13.17을 설치하면서 레지스트리 PermissionDenied/SecurityException으로 실패했다. 원격 실행 로그를 이번 작업에서 직접 조회한 것은 아니다.
