@@ -74,16 +74,39 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
-        with:
-          python-version: '3.13'
+      - name: Verify existing Python and Docker
+        env:
+          DEPLOY_PYTHON_PATH: ${{ vars.DEPLOY_PYTHON_PATH }}
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $pythonPath = $env:DEPLOY_PYTHON_PATH
+          if ([string]::IsNullOrWhiteSpace($pythonPath)) {
+            $pythonPath = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python313\python.exe'
+          }
+          if (-not (Test-Path -LiteralPath $pythonPath -PathType Leaf)) {
+            throw 'Existing Python not found. Set DEPLOY_PYTHON_PATH to an installed Python 3.13 executable.'
+          }
+          $pythonPath = (Resolve-Path -LiteralPath $pythonPath).Path
+          & $pythonPath -I -c 'import sys; print(sys.executable); print(sys.version.split()[0]); sys.exit(0 if sys.version_info[:2] == (3, 13) else 1)'
+          if ($LASTEXITCODE -ne 0) { throw 'Existing Python 3.13 verification failed.' }
+          Write-Host "Windows PowerShell $($PSVersionTable.PSVersion)"
+          if (Get-Command pwsh -ErrorAction SilentlyContinue) {
+            Write-Host 'pwsh is available; deployment uses Windows PowerShell.'
+          } else {
+            Write-Host 'pwsh is unavailable; Windows PowerShell is sufficient.'
+          }
+          Get-Command docker -ErrorAction Stop | Out-Null
+          docker version --format 'Client={{.Client.Version}} Server={{.Server.Version}}'
+          if ($LASTEXITCODE -ne 0) { throw 'Docker engine is inaccessible to the runner account.' }
+          "DEADLINE_DEPLOY_PYTHON=$pythonPath" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Deploy with SHA health check and rollback
         env:
           IMAGE: ${{ needs.build.outputs.image }}
           FACTCHAT_API_KEY: ${{ secrets.FACTCHAT_API_KEY }}
           CHATKHU_BASE_URL: ${{ vars.CHATKHU_BASE_URL }}
           CHATKHU_MODEL: ${{ vars.CHATKHU_MODEL }}
-        shell: pwsh
+        shell: powershell
         run: |
-          python -m app.deployment --image "$env:IMAGE" --commit "$env:GITHUB_SHA"
+          & $env:DEADLINE_DEPLOY_PYTHON -m app.deployment --image "$env:IMAGE" --commit "$env:GITHUB_SHA"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
