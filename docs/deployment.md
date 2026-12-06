@@ -1,5 +1,7 @@
 # 배포 설정과 남은 실제 검증
 
+Windows Self-hosted Runner의 Python 설치 오류에 대한 최신 수정·로컬 검증·재실행 방법은 [Python 배포 수정 기록](evidence/windows-deploy-python.md)에 있다. 아래 현재 확인 내용은 초기 로컬 검증 시점의 기록이며, 이후 원격 실행 상태는 해당 기록과 구분한다.
+
 ## 현재 확인
 
 Docker Engine 29.8.2에서 실제 빌드·비루트 컨테이너 실행·교체 후 Volume 유지·격리된 unhealthy 후보의 실제 rollback을 확인했다. 검증 URL은 http://127.0.0.1:18860 이며 상세한 식별자와 범위는 [Docker 기록](evidence/docker-validation.md)에 있다. Windows와 Linux 테스트 컨테이너 모두 82개가 통과했다. Docker Hub registry pull/push와 GitHub 원격 배포는 아직 미실시다. 로컬 검증에서는 이미 빌드한 이미지를 사용해 pull만 생략했다.
