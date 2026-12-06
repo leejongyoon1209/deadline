@@ -1,0 +1,107 @@
+[
+  {
+    "case": 1,
+    "notice": "HW6 보고서 제출\n과목: 오픈소스 소프트웨어\n마감: 2026-12-10 23:59\n제출: LMS\n- 보고서 PDF\n- 코드 첨부",
+    "result": {
+      "fields": {
+        "title": "HW6 보고서 제출",
+        "course": "오픈소스 소프트웨어",
+        "due_date": "2026-12-10",
+        "due_time": "23:59",
+        "submission_method": "LMS",
+        "checklist": [
+          "보고서 PDF",
+          "코드 첨부"
+        ],
+        "evidence": {
+          "title": "HW6 보고서 제출",
+          "due_date": "마감: 2026-12-10 23:59",
+          "due_time": "마감: 2026-12-10 23:59",
+          "course": "과목: 오픈소스 소프트웨어",
+          "submission_method": "제출: LMS",
+          "checklist": [
+            "- 보고서 PDF",
+            "- 코드 첨부"
+          ]
+        }
+      },
+      "source": "fallback",
+      "metrics": {
+        "calls": 0,
+        "failures": 0,
+        "excluded": 0,
+        "fallbacks": 1
+      },
+      "warnings": [
+        "후보와 원문을 확인하세요. 누락된 연도·과목명은 직접 입력하세요."
+      ],
+      "analysis_id": 1
+    }
+  },
+  {
+    "case": 2,
+    "notice": "프로젝트 중간 점검\n12월 12일까지 제출\n- 진행 보고서",
+    "result": {
+      "fields": {
+        "title": "프로젝트 중간 점검",
+        "course": null,
+        "due_date": null,
+        "due_time": null,
+        "submission_method": null,
+        "checklist": [
+          "진행 보고서"
+        ],
+        "evidence": {
+          "title": "프로젝트 중간 점검",
+          "checklist": [
+            "- 진행 보고서"
+          ]
+        }
+      },
+      "source": "fallback",
+      "metrics": {
+        "calls": 0,
+        "failures": 0,
+        "excluded": 0,
+        "fallbacks": 1
+      },
+      "warnings": [
+        "후보와 원문을 확인하세요. 누락된 연도·과목명은 직접 입력하세요."
+      ],
+      "analysis_id": 2
+    }
+  },
+  {
+    "case": 3,
+    "notice": "해외 수업 과제\n마감: 2026-12-10 23:59 UTC\n- 소스 코드",
+    "result": {
+      "fields": {
+        "title": "해외 수업 과제",
+        "course": null,
+        "due_date": null,
+        "due_time": null,
+        "submission_method": null,
+        "checklist": [
+          "소스 코드"
+        ],
+        "evidence": {
+          "title": "해외 수업 과제",
+          "checklist": [
+            "- 소스 코드"
+          ]
+        }
+      },
+      "source": "fallback",
+      "metrics": {
+        "calls": 0,
+        "failures": 0,
+        "excluded": 0,
+        "fallbacks": 1
+      },
+      "warnings": [
+        "후보와 원문을 확인하세요. 누락된 연도·과목명은 직접 입력하세요."
+      ],
+      "analysis_id": 3
+    }
+  }
+]

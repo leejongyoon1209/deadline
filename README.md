@@ -69,9 +69,9 @@ docker compose up -d --build
 docker compose ps
 ```
 
-Docker 접속 주소는 [127.0.0.1:8000](http://127.0.0.1:8000)이다. 로컬 Uvicorn과 포트가 다르다. Compose 이름을 명시해 한글 폴더에서도 구성 검사를 통과했다. `deadline-hw6-data` Volume이 DB를 보관한다. `docker compose down -v`는 데이터를 삭제하므로 재배포 절차에서 사용하지 않는다.
+기본 Compose 접속 주소는 [127.0.0.1:8000](http://127.0.0.1:8000)이다. 로컬 Uvicorn과 포트가 다르다. Compose 이름을 명시해 한글 폴더에서도 구성 검사를 통과했다. `deadline-hw6-data` Volume이 DB를 보관한다. `docker compose down -v`는 데이터를 삭제하므로 재배포 절차에서 사용하지 않는다.
 
-현재 환경에서 엔진 연결이 실패하여 이미지 build·컨테이너 실행·Volume 재배포·실제 rollback은 미검증이다. [배포 문서](docs/deployment.md)를 따른다. 기존 HW3의 Windows Runner·설정 흔적은 발견했지만 현재 재사용 가능 여부는 미확인이다.
+실제 Docker 빌드·컨테이너 실행·교체 후 Volume 데이터 유지·격리된 unhealthy 후보의 이전 컨테이너 복구를 검증했다. 현재 검증 서비스는 [127.0.0.1:18860](http://127.0.0.1:18860)에서 실행 중이다. Windows와 Linux 테스트 컨테이너 모두 82개 테스트가 통과했다. [실제 Docker 기록](docs/evidence/docker-validation.md)을 참고한다. Docker Hub·GitHub 원격 배포는 아직 미검증이다. 기존 HW3 Runner는 다른 저장소에 등록되어 있으며 현재 로컬 서비스/프로세스가 조회되지 않았다.
 
 서비스에는 로그인 기능이 없다. 호스트 게시 주소를 loopback으로 제한하고 원격 개인 접속은 SSH 터널 또는 통제된 VPN을 사용한다. 공개 인터넷에 무인증으로 노출하지 않는다. 사용자 텍스트는 DOM textContent로 표시하고 SQL 값은 매개변수화한다. 변경 요청의 Origin과 JSON 형식을 검사한다.
 
@@ -84,7 +84,7 @@ workflow는 PR의 test와 main의 test→build→deploy를 구성한다. test �
 ## 문서와 제출
 
 - [AGENTS](AGENTS.md), [개발 전 설계](docs/design.md), [자율 개발 계획](docs/plan.md)
-- [실행 검증 및 남은 작업](docs/evidence/verification.md), [배포](docs/deployment.md)
+- [실행 검증 및 남은 작업](docs/evidence/verification.md), [배포](docs/deployment.md), [사용자 외부 설정 명령](docs/external-setup.md)
 - [2페이지 보고서](output/pdf/HW6_report.pdf)
 
-다른 사용자의 README 실행, 실제 LLM, 실제 Docker·원격 배포, Repository·병합 PR 링크는 외부 확인이 남았다. 제출 ZIP은 실제 학번·이름을 확인한 후 파일명을 확정해야 한다. .env·키·개인 DB·.git·.venv·Runner·캐시는 제출하지 않는다.
+다른 사용자의 README 실행, 실제 LLM, Docker Hub·원격 CI/CD, Repository·병합 PR 링크는 외부 확인이 남았다. 로컬 Docker 실검증은 완료했다. 제출 ZIP은 실제 학번·이름을 확인한 후 파일명을 확정해야 한다. .env·키·개인 DB·.git·.venv·Runner·캐시는 제출하지 않는다.

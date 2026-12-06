@@ -2,7 +2,7 @@
 
 ## 현재 확인
 
-Compose 구성 검사는 통과했다. Docker CLI 29.8.2 / Compose v5.5.1이 있지만 현재 desktop-linux Engine named pipe에 연결하지 못했다. 컨테이너 build·실행·Volume 재배포·실제 rollback은 미실시다. 주입 기반 rollout 테스트와 workflow 구조 검사는 실제 pytest로 수행했다. 이를 실제 배포 성공으로 제시하지 않는다.
+Docker Engine 29.8.2에서 실제 빌드·비루트 컨테이너 실행·교체 후 Volume 유지·격리된 unhealthy 후보의 실제 rollback을 확인했다. 검증 URL은 http://127.0.0.1:18860 이며 상세한 식별자와 범위는 [Docker 기록](evidence/docker-validation.md)에 있다. Windows와 Linux 테스트 컨테이너 모두 82개가 통과했다. Docker Hub registry pull/push와 GitHub 원격 배포는 아직 미실시다. 로컬 검증에서는 이미 빌드한 이미지를 사용해 pull만 생략했다.
 
 HW3 후보는 `C:\Users\bidak\오픈소스 과제\오픈소스2\upload`다. Windows Self-hosted 설정·Runner 폴더·성공 CI 뒤 CD·Health/rollback 표현을 확인했다. 현재 온라인 상태·권한·새 저장소 사용 가능 여부는 미확인이다. 기존 서비스를 변경하거나 Runner를 재등록하지 않았다.
 
@@ -45,3 +45,5 @@ PR 브랜치 제한에 의한 skip은 차단 증거가 아니다. 현재 위 원
 승인된 새 DEADLINE 대상에서 예시 과제를 등록하고 다시 배포한 뒤 같은 ID·체크 상태를 확인한다. Health가 DB ok와 실제 이미지 SHA를 반환하는지 확인한다. Health 실패용 후보는 별도 새 DEADLINE 검증 대상에서 먼저 검증하고 이전 정상 컨테이너·SHA 복구를 확인한다. 기존 운영 서비스를 고의로 실패시키지 않는다. 첫 배포에는 이전 정상 버전이 없음을 명시한다.
 
 공식 근거: [GitHub needs](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-jobs), [Docker Volume](https://docs.docker.com/engine/storage/volumes/). Action SHA는 공식 저장소의 v4.2.2/v5.6.0 태그를 git ls-remote로 확인했다.
+
+최신 사용자용 명령과 설정 이름은 [외부 설정](external-setup.md)에 정리했다. 실제 Actions 차단/성공 스크린샷은 여전히 미완료다.
