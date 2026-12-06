@@ -18,9 +18,9 @@
 
 ## 실행 화면
 
-![DEADLINE 대시보드](docs/evidence/dashboard.jpg)
+![배포된 DEADLINE 대시보드](docs/evidence/deployed-service.jpg)
 
-화면의 과제는 기능 검증용 예시입니다. 실제 LLM 호출 성공 사례를 나타내지 않습니다. [Docker 실행 화면](docs/evidence/docker-service.jpg)과 [분석 결과 검토 화면](docs/evidence/review-screen.jpg)도 확인할 수 있습니다.
+ChatKHU로 테스트용 공지 3건을 분석하고 사용자가 등록한 실제 배포 화면입니다. 첫 번째 공지의 한국어 마감 시각은 등록 결과에 보존되지 않았으며, 자세한 관측 결과와 한계는 [최종 검증 기록](docs/evidence/final-verification.md)에 있습니다. 이전 [Docker 검증 화면](docs/evidence/docker-service.jpg)과 [Fallback 검토 화면](docs/evidence/review-screen.jpg)은 별도 검증 시점의 기록입니다.
 
 ## 기술 스택
 
@@ -36,6 +36,11 @@
 ## 설치 및 실행
 
 Python 3.13 환경에서 저장소 루트 기준으로 실행합니다.
+
+```bash
+git clone https://github.com/leejongyoon1209/deadline.git
+cd deadline
+```
 
 ### Windows PowerShell
 
@@ -103,7 +108,9 @@ LLM은 공지의 정보를 구조화하는 데만 사용합니다. 상태·D-day
 
 Fallback은 명시적 날짜와 목록 표현 등을 찾습니다. 제목이나 과목명 등 불확실한 후보는 원문과 비교해 수정하세요.
 
-Mock과 실제 키 없는 Docker 환경의 Fallback을 검증했습니다. 실제 ChatKHU 인증 호출과 계정별 model 접근은 아직 미검증입니다. [검증 기록](docs/evidence/verification.md)을 참고하세요.
+배포된 서비스에서 `gpt-6.2-sol`로 실제 테스트용 공지 3건을 분석했습니다. 누적 통계는 호출 3·실패 0·검증 제외 1·Fallback 0입니다. 첫 공지의 정확한 한국어 시각이 날짜 전용 마감으로 저장된 한계가 있으며, 원본 모델 응답과 필드별 제외 기록이 없어 제외 1항목의 원인은 확정할 수 없습니다. 등록 전 마감 시각까지 확인하세요.
+
+Mock과 실제 키 없는 Docker 환경의 Fallback도 검증했습니다. [실제 LLM·DB 확인 결과](docs/evidence/final-verification.md#실제-llm-검증)와 [이전 검증 기록](docs/evidence/verification.md)을 참고하세요.
 
 ## 테스트 실행 및 TDD
 
@@ -114,7 +121,7 @@ Mock과 실제 키 없는 Docker 환경의 Fallback을 검증했습니다. 실�
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-Linux/macOS에서는 `.venv/bin/python`을 사용합니다. 기록된 최근 검증은 Windows와 Linux 테스트 컨테이너에서 각각 **82개 통과**이며, Starlette/AnyIO deprecation warning 1건이 있습니다.
+Linux/macOS에서는 `.venv/bin/python`을 사용합니다. main `9ed7913` 기준 Windows 로컬과 [GitHub-hosted Linux CI #5](https://github.com/leejongyoon1209/deadline/actions/runs/47628875599)에서 각각 **83개 통과**를 확인했습니다. 이전 Linux Docker 테스트 이미지에서는 82개가 통과했습니다. Starlette/AnyIO deprecation warning 1건이 있습니다.
 
 단위 테스트는 순수 로직을, 통합 테스트는 임시 SQLite와 프로세스 내부 API를 검사합니다. 외부 호출은 주입한 가짜 함수와 MockTransport로 대체하며 일반 pytest에서 실제 LLM을 호출하지 않습니다.
 
@@ -140,12 +147,24 @@ docker compose ps
 | 설정 종류 | 이름 |
 |---|---|
 | GitHub Secrets | `DOCKERHUB_TOKEN`, `FACTCHAT_API_KEY` |
-| GitHub Variables | `DOCKERHUB_IMAGE`, `DOCKERHUB_USERNAME`, `CHATKHU_BASE_URL`, `CHATKHU_MODEL` |
+| GitHub Variables | `DOCKERHUB_IMAGE`, `DOCKERHUB_USERNAME`, `CHATKHU_BASE_URL`, `CHATKHU_MODEL`, 선택 `DEPLOY_PYTHON_PATH` |
 | GitHub Environment | `personal-hw6` |
 
-API 키는 test/build에 전달하지 않고 deploy에서 주입합니다. 이미지 revision과 `/health`의 DB·commit SHA를 검사하며, 새 버전이 실패하면 이전 컨테이너·설정으로 복구합니다. 원격 Actions 실행·Docker Hub 인증·실제 원격 배포는 아직 미검증입니다. [배포 구성](docs/deployment.md)과 [외부 설정 안내](docs/external-setup.md)를 참고하세요.
+API 키는 test/build에 전달하지 않고 deploy에서 주입합니다. 이미지 revision과 `/health`의 DB·commit SHA를 검사하며, 새 버전이 실패하면 이전 컨테이너·설정으로 복구합니다. Windows 배포는 기존 Python 3.13을 사용하며 새 Python을 설치하지 않습니다. 기본 경로가 다르면 Variable `DEPLOY_PYTHON_PATH`에 실행 파일의 절대 경로를 지정하세요.
+
+main `9ed7913`의 [성공 실행 #5](https://github.com/leejongyoon1209/deadline/actions/runs/47628875599)에서 test·build·deploy가 모두 성공했습니다. 같은 SHA의 [차단 실행 #6](https://github.com/leejongyoon1209/deadline/actions/runs/47629732196)은 `gate_failure=true`의 실제 테스트 실패로 build·deploy가 skipped됐습니다. 이후 [수동 정상 실행 #7](https://github.com/leejongyoon1209/deadline/actions/runs/47630007832)도 모두 성공했습니다. [성공 화면](docs/evidence/actions-success.png), [차단 화면](docs/evidence/actions-blocked.png), [배포 구성](docs/deployment.md), [설정 안내](docs/external-setup.md)를 참고하세요.
 
 로그인 기능이 없으므로 호스트 포트는 loopback에만 게시합니다. 원격 접속은 SSH 터널 또는 통제된 VPN을 사용하고 공개 인터넷에 무인증으로 노출하지 마세요.
+
+### 개발·검증 기록
+
+| 기록 | 링크 |
+|---|---|
+| 저장소·워크플로 | [GitHub Repository](https://github.com/leejongyoon1209/deadline), [Actions](https://github.com/leejongyoon1209/deadline/actions), [workflow](.github/workflows/deploy.yml) |
+| 병합 PR | [서비스 구현 #1](https://github.com/leejongyoon1209/deadline/pull/1), [Windows 배포 수정 #2](https://github.com/leejongyoon1209/deadline/pull/2) |
+| 에이전트 규칙·사전 계획 | [AGENTS.md](AGENTS.md), [설계](docs/design.md), [계획](docs/plan.md) |
+| TDD·리뷰 | [TDD 기록](docs/evidence/tdd.md), [리뷰 및 수정](docs/reviews/results.md), [리뷰 수정 커밋](https://github.com/leejongyoon1209/deadline/commit/109415b) |
+| 실제 검증·공개 파일 점검 | [최종 검증](docs/evidence/final-verification.md), [파일·이력 점검](docs/publication-audit.md) |
 
 ## 프로젝트 구조
 

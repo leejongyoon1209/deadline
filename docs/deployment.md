@@ -1,6 +1,8 @@
 # 배포 설정과 남은 실제 검증
 
-Windows Self-hosted Runner의 Python 설치 오류에 대한 최신 수정·로컬 검증·재실행 방법은 [Python 배포 수정 기록](evidence/windows-deploy-python.md)에 있다. 아래 현재 확인 내용은 초기 로컬 검증 시점의 기록이며, 이후 원격 실행 상태는 해당 기록과 구분한다.
+최신 main `9ed7913`의 [Actions #5](https://github.com/leejongyoon1209/deadline/actions/runs/47628875599)는 test·build·deploy 성공, 같은 SHA의 [#6](https://github.com/leejongyoon1209/deadline/actions/runs/47629732196)은 실제 test 실패로 build·deploy 차단, [#7](https://github.com/leejongyoon1209/deadline/actions/runs/47630007832)은 정상 재배포 성공을 확인했다. 현재 컨테이너의 Health·DB·SHA도 정상이다. [최종 실측](evidence/final-verification.md)에 실행 링크와 범위를 정리했다.
+
+Windows Python 설치 오류의 TDD 수정은 [Python 배포 수정 기록](evidence/windows-deploy-python.md)에 있다. 아래 현재 확인 내용과 미실시 표시는 초기 로컬 검증 시점의 기록이다.
 
 ## 현재 확인
 
