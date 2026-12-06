@@ -43,6 +43,8 @@ artifacts
 **/*.zip
 build
 dist
+output
+scripts/package_submission.py
 **/*.egg-info
 **/.DS_Store
 **/Thumbs.db

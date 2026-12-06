@@ -1,0 +1,24 @@
+name: deadline-hw6
+services:
+  deadline:
+    image: ${DEADLINE_IMAGE:-deadline-hw6:local}
+    build:
+      context: .
+      args:
+        COMMIT_SHA: ${DEPLOYED_COMMIT:-local-unverified}
+    container_name: deadline-hw6
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      DATABASE_PATH: /data/deadline.sqlite3
+      TZ: Asia/Seoul
+      DEPLOYED_COMMIT: ${DEPLOYED_COMMIT:-local-unverified}
+      FACTCHAT_API_KEY: ${FACTCHAT_API_KEY:-}
+      CHATKHU_BASE_URL: ${CHATKHU_BASE_URL:-}
+      CHATKHU_MODEL: ${CHATKHU_MODEL:-}
+    volumes:
+      - deadline-data:/data
+volumes:
+  deadline-data:
+    name: deadline-hw6-data

@@ -36,6 +36,10 @@ artifacts/
 *.log
 *.zip
 
+# 로컬 제출 관리 파일은 공개 저장소에서 제외
+/output/pdf/
+/scripts/package_submission.py
+
 # 편집기 및 운영체제
 .idea/
 .vscode/

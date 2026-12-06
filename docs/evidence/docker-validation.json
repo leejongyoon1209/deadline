@@ -1,0 +1,124 @@
+{
+  "run": {
+    "run_id": "deadline-hw6-verify-20261206-74acc9",
+    "sha": "1de949bb4297f789cc11753ba671fe75685b674a",
+    "image": "deadline-hw6:verify-1de949b-74acc9",
+    "app": "deadline-hw6-verify-20261206-74acc9-app",
+    "volume": "deadline-hw6-verify-20261206-74acc9-data",
+    "rollout": "deadline-hw6-verify-20261206-74acc9-rollout",
+    "rollout_volume": "deadline-hw6-verify-20261206-74acc9-rollout-data",
+    "port": 18860,
+    "rollout_port": 18861,
+    "context": "desktop-linux",
+    "engine_name": "docker-desktop"
+  },
+  "steps": [
+    {
+      "step": "baseline",
+      "containers": 330,
+      "running": 0,
+      "existing_resources_protected": true
+    },
+    {
+      "step": "container_started",
+      "container_id": "75dc9cc6ff676967afaaf9aa6ca88a761527a285fcc827f78d2a92cc1fe822a5",
+      "url": "http://127.0.0.1:18860",
+      "health": {
+        "status": "ok",
+        "database": "ok",
+        "schema": 1,
+        "commit": "1de949bb4297f789cc11753ba671fe75685b674a"
+      }
+    },
+    {
+      "step": "key_removed_fallback",
+      "cases": 3,
+      "statistics": {
+        "analyses": 3,
+        "calls": 0,
+        "failures": 0,
+        "excluded": 0,
+        "fallbacks": 3,
+        "provider_configured": false
+      },
+      "provider_settings_present": {
+        "FACTCHAT_API_KEY": false,
+        "CHATKHU_BASE_URL": false,
+        "CHATKHU_MODEL": false
+      },
+      "no_auto_registration": true
+    },
+    {
+      "step": "volume_persistence",
+      "initial_container": "75dc9cc6ff676967afaaf9aa6ca88a761527a285fcc827f78d2a92cc1fe822a5",
+      "replacement_container": "efea6dedcf87b0725b0e0251aa2288afb13abf48c9ed121402ccba4851aab3cf",
+      "volume": "deadline-hw6-verify-20261206-74acc9-data",
+      "task_id": 1,
+      "progress": 50,
+      "statistics_preserved": true,
+      "docker_health": "healthy",
+      "health": {
+        "status": "ok",
+        "database": "ok",
+        "schema": 1,
+        "commit": "1de949bb4297f789cc11753ba671fe75685b674a"
+      }
+    },
+    {
+      "step": "image_secret_exclusion",
+      "api_key_not_in_image_env": true,
+      "revision": "1de949bb4297f789cc11753ba671fe75685b674a"
+    },
+    {
+      "step": "real_rollback",
+      "isolated_port": 18861,
+      "restored_container": "e2c6ac249d8e239d9dcfd40d732a994fecf49b1e0181be1c9df5e2344ea9a90c",
+      "candidate_health": [
+        "unhealthy"
+      ],
+      "health": {
+        "status": "ok",
+        "database": "ok",
+        "schema": 1,
+        "commit": "1de949bb4297f789cc11753ba671fe75685b674a"
+      },
+      "task_preserved": true,
+      "local_image_pull_only_skipped": true,
+      "production_resources_untouched": true
+    },
+    {
+      "step": "protected_resources",
+      "original_containers": 330,
+      "original_running": 0,
+      "changed_original_containers": 0,
+      "original_images_preserved": true,
+      "original_volumes_preserved": true,
+      "final_running": 1,
+      "deadline_validation_running": "deadline-hw6-verify-20261206-74acc9-app",
+      "rollout_test_stopped": true
+    },
+    {
+      "step": "linux_container_tests",
+      "passed": 82,
+      "exit_code": 0,
+      "image": "deadline-hw6:verify-1de949b-74acc9-tests",
+      "runs_as_nonroot": true
+    }
+  ],
+  "image_id": "sha256:d12952149af41240a1843a2d86b7f2357d4cfd38da3c74bdbeb0b9f67d282891",
+  "container_contents": {
+    "uid": 10001,
+    "app_env_exists": false,
+    "db_in_app": false,
+    "db_in_volume": true
+  },
+  "engine_counters_after": {
+    "containers": 370,
+    "running": 4
+  },
+  "engine_counters_before": {
+    "containers": 367,
+    "running": 3
+  },
+  "count_difference_note": "docker info는 367/3, 검증 전 docker ps -a/inspect 가시 목록은 330/0이었다. 원인은 미확인이다. 가시 330개 상태·ID와 기존 이미지·Volume은 유지됐고, 엔진 실행 수는 새 DEADLINE 1개 추가에 따라 4가 됐다."
+}

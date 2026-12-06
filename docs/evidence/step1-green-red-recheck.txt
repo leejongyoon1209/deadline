@@ -1,0 +1,253 @@
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF                                       [100%]
+================================== FAILURES ===================================
+____________________ test_valid_calendar_date_is_accepted _____________________
+tests\unit\test_deadline_validation.py:24: in test_valid_calendar_date_is_accepted
+    result = parse_deadline("2026-12-10", "12:00")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\domain\assignments.py:27: in parse_deadline
+    raise NotImplementedError("RED 준비: 마감일 검증은 아직 구현하지 않았습니다.")
+E   NotImplementedError: RED 준비: 마감일 검증은 아직 구현하지 않았습니다.
+____________ test_invalid_date_format_is_rejected[slash-separated] ____________
+tests\unit\test_deadline_validation.py:54: in test_invalid_date_format_is_rejected
+    parse_deadline(due_date)
+app\domain\assignments.py:27: in parse_deadline
+    raise NotImplementedError("RED 준비: 마감일 검증은 아직 구현하지 않았습니다.")
+E   NotImplementedError: RED 준비: 마감일 검증은 아직 구현하지 않았습니다.
+____________ test_invalid_date_format_is_rejected[unpadded-month] _____________
+tests\unit\test_deadline_validation.py:54: in test_invalid_date_format_is_rejected
+    parse_deadline(due_date)
+app\domain\assignments.py:27: in parse_deadline
+    raise NotImplementedError("RED 준비: 마감일 검증은 아직 구현하지 않았습니다.")
+E   NotImplementedError: RED 준비: 마감일 검증은 아직 구현하지 않았습니다.
+_____________ test_invalid_date_format_is_rejected[unpadded-day] ______________
+tests\unit\test_deadline_validation.py:54: in test_invalid_date_format_is_rejected
+    parse_deadline(due_date)
+app\domain\assignments.py:27: in parse_deadline
+    raise NotImplementedError("RED 준비: 마감일 검증은 아직 구현하지 않았습니다.")
+E   NotImplementedError: RED 준비: 마감일 검증은 아직 구현하지 않았습니다.
+_____________ test_invalid_date_format_is_rejected[compact-date] ______________
+tests\unit\test_deadline_validation.py:54: in test_invalid_date_format_is_rejected
+    parse_deadline(due_date)
+app\domain\assignments.py:27: in parse_deadline
+    raise NotImplementedError("RED 준비: 마감일 검증은 아직 구현하지 않았습니다.")
+E   NotImplementedError: RED 준비: 마감일 검증은 아직 구현하지 않았습니다.
+_____________ test_invalid_date_format_is_rejected[missing-year] ______________
+tests\unit\test_deadline_validation.py:54: in test_invalid_date_format_is_rejected
+    parse_deadline(due_date)
+app\domain\assignments.py:27: in parse_deadline
+    raise NotImplementedError("RED 준비: 마감일 검증은 아직 구현하지 않았습니다.")
+E   NotImplementedError: RED 준비: 마감일 검증은 아직 구현하지 않았습니다.
+___________ test_invalid_date_format_is_rejected[outer-whitespace] ____________
+tests\unit\test_deadline_validation.py:54: in test_invalid_date_format_is_rejected
+    parse_deadline(due_date)
+app\domain\assignments.py:27: in parse_deadline
+    raise NotImplementedError("RED 준비: 마감일 검증은 아직 구현하지 않았습니다.")
+E   NotImplementedError: RED 준비: 마감일 검증은 아직 구현하지 않았습니다.
+________ test_invalid_date_format_is_rejected[datetime-in-date-field] _________
+tests\unit\test_deadline_validation.py:54: in test_invalid_date_format_is_rejected
+    parse_deadline(due_date)
+app\domain\assignments.py:27: in parse_deadline
+    raise NotImplementedError("RED 준비: 마감일 검증은 아직 구현하지 않았습니다.")
+E   NotImplementedError: RED 준비: 마감일 검증은 아직 구현하지 않았습니다.
+__________________________ test_leap_day_is_accepted __________________________
+tests\unit\test_deadline_validation.py:58: in test_leap_day_is_accepted
+    result = parse_deadline("2028-02-29")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\domain\assignments.py:27: in parse_deadline
+    raise NotImplementedError("RED 준비: 마감일 검증은 아직 구현하지 않았습니다.")
+E   NotImplementedError: RED 준비: 마감일 검증은 아직 구현하지 않았습니다.
+________ test_impossible_calendar_date_is_rejected[non-leap-february] _________
+tests\unit\test_deadline_validation.py:74: in test_impossible_calendar_date_is_rejected
+    parse_deadline(due_date, "12:00")
+app\domain\assignments.py:27: in parse_deadline
+    raise NotImplementedError("RED 준비: 마감일 검증은 아직 구현하지 않았습니다.")
+E   NotImplementedError: RED 준비: 마감일 검증은 아직 구현하지 않았습니다.
+__________ test_impossible_calendar_date_is_rejected[month-thirteen] __________
+tests\unit\test_deadline_validation.py:74: in test_impossible_calendar_date_is_rejected
+    parse_deadline(due_date, "12:00")
+app\domain\assignments.py:27: in parse_deadline
+    raise NotImplementedError("RED 준비: 마감일 검증은 아직 구현하지 않았습니다.")
+E   NotImplementedError: RED 준비: 마감일 검증은 아직 구현하지 않았습니다.
+_________ test_impossible_calendar_date_is_rejected[april-thirty-one] _________
+tests\unit\test_deadline_validation.py:74: in test_impossible_calendar_date_is_rejected
+    parse_deadline(due_date, "12:00")
+app\domain\assignments.py:27: in parse_deadline
+    raise NotImplementedError("RED 준비: 마감일 검증은 아직 구현하지 않았습니다.")
+E   NotImplementedError: RED 준비: 마감일 검증은 아직 구현하지 않았습니다.
+____________ test_impossible_calendar_date_is_rejected[month-zero] ____________
+tests\unit\test_deadline_validation.py:74: in test_impossible_calendar_date_is_rejected
+    parse_deadline(due_date, "12:00")
+app\domain\assignments.py:27: in parse_deadline
+    raise NotImplementedError("RED 준비: 마감일 검증은 아직 구현하지 않았습니다.")
+E   NotImplementedError: RED 준비: 마감일 검증은 아직 구현하지 않았습니다.
+_______________ test_invalid_time_is_rejected[hour-twenty-four] _______________
+tests\unit\test_deadline_validation.py:102: in test_invalid_time_is_rejected
+    parse_deadline("2026-12-10", due_time)
+app\domain\assignments.py:27: in parse_deadline
+    raise NotImplementedError("RED 준비: 마감일 검증은 아직 구현하지 않았습니다.")
+E   NotImplementedError: RED 준비: 마감일 검증은 아직 구현하지 않았습니다.
+_________________ test_invalid_time_is_rejected[minute-sixty] _________________
+tests\unit\test_deadline_validation.py:102: in test_invalid_time_is_rejected
+    parse_deadline("2026-12-10", due_time)
+app\domain\assignments.py:27: in parse_deadline
+    raise NotImplementedError("RED 준비: 마감일 검증은 아직 구현하지 않았습니다.")
+E   NotImplementedError: RED 준비: 마감일 검증은 아직 구현하지 않았습니다.
+_________________ test_invalid_time_is_rejected[second-sixty] _________________
+tests\unit\test_deadline_validation.py:102: in test_invalid_time_is_rejected
+    parse_deadline("2026-12-10", due_time)
+app\domain\assignments.py:27: in parse_deadline
+    raise NotImplementedError("RED 준비: 마감일 검증은 아직 구현하지 않았습니다.")
+E   NotImplementedError: RED 준비: 마감일 검증은 아직 구현하지 않았습니다.
+________________ test_invalid_time_is_rejected[unpadded-hour] _________________
+tests\unit\test_deadline_validation.py:102: in test_invalid_time_is_rejected
+    parse_deadline("2026-12-10", due_time)
+app\domain\assignments.py:27: in parse_deadline
+    raise NotImplementedError("RED 준비: 마감일 검증은 아직 구현하지 않았습니다.")
+E   NotImplementedError: RED 준비: 마감일 검증은 아직 구현하지 않았습니다.
+__________________ test_invalid_time_is_rejected[empty-time] __________________
+tests\unit\test_deadline_validation.py:102: in test_invalid_time_is_rejected
+    parse_deadline("2026-12-10", due_time)
+app\domain\assignments.py:27: in parse_deadline
+    raise NotImplementedError("RED 준비: 마감일 검증은 아직 구현하지 않았습니다.")
+E   NotImplementedError: RED 준비: 마감일 검증은 아직 구현하지 않았습니다.
+______________ test_invalid_time_is_rejected[fractional-seconds] ______________
+tests\unit\test_deadline_validation.py:102: in test_invalid_time_is_rejected
+    parse_deadline("2026-12-10", due_time)
+app\domain\assignments.py:27: in parse_deadline
+    raise NotImplementedError("RED 준비: 마감일 검증은 아직 구현하지 않았습니다.")
+E   NotImplementedError: RED 준비: 마감일 검증은 아직 구현하지 않았습니다.
+________________ test_invalid_time_is_rejected[offset-suffix] _________________
+tests\unit\test_deadline_validation.py:102: in test_invalid_time_is_rejected
+    parse_deadline("2026-12-10", due_time)
+app\domain\assignments.py:27: in parse_deadline
+    raise NotImplementedError("RED 준비: 마감일 검증은 아직 구현하지 않았습니다.")
+E   NotImplementedError: RED 준비: 마감일 검증은 아직 구현하지 않았습니다.
+_______________ test_invalid_time_is_rejected[outer-whitespace] _______________
+tests\unit\test_deadline_validation.py:102: in test_invalid_time_is_rejected
+    parse_deadline("2026-12-10", due_time)
+app\domain\assignments.py:27: in parse_deadline
+    raise NotImplementedError("RED 준비: 마감일 검증은 아직 구현하지 않았습니다.")
+E   NotImplementedError: RED 준비: 마감일 검증은 아직 구현하지 않았습니다.
+___________________ test_minute_precision_uses_zero_seconds ___________________
+tests\unit\test_deadline_validation.py:106: in test_minute_precision_uses_zero_seconds
+    result = parse_deadline("2026-12-10", "18:05")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\domain\assignments.py:27: in parse_deadline
+    raise NotImplementedError("RED 준비: 마감일 검증은 아직 구현하지 않았습니다.")
+E   NotImplementedError: RED 준비: 마감일 검증은 아직 구현하지 않았습니다.
+_____________________ test_second_precision_is_preserved ______________________
+tests\unit\test_deadline_validation.py:116: in test_second_precision_is_preserved
+    result = parse_deadline("2026-12-10", "18:05:07")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\domain\assignments.py:27: in parse_deadline
+    raise NotImplementedError("RED 준비: 마감일 검증은 아직 구현하지 않았습니다.")
+E   NotImplementedError: RED 준비: 마감일 검증은 아직 구현하지 않았습니다.
+________________ test_date_only_deadline_uses_end_of_seoul_day ________________
+tests\unit\test_deadline_validation.py:124: in test_date_only_deadline_uses_end_of_seoul_day
+    result = parse_deadline("2026-12-10")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\domain\assignments.py:27: in parse_deadline
+    raise NotImplementedError("RED 준비: 마감일 검증은 아직 구현하지 않았습니다.")
+E   NotImplementedError: RED 준비: 마감일 검증은 아직 구현하지 않았습니다.
+_________________________ test_none_time_is_date_only _________________________
+tests\unit\test_deadline_validation.py:137: in test_none_time_is_date_only
+    result = parse_deadline("2026-12-10", None)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\domain\assignments.py:27: in parse_deadline
+    raise NotImplementedError("RED 준비: 마감일 검증은 아직 구현하지 않았습니다.")
+E   NotImplementedError: RED 준비: 마감일 검증은 아직 구현하지 않았습니다.
+___ test_explicit_seoul_time_is_converted_to_utc[midnight-crosses-utc-year] ___
+tests\unit\test_deadline_validation.py:159: in test_explicit_seoul_time_is_converted_to_utc
+    result = parse_deadline(due_date, due_time)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\domain\assignments.py:27: in parse_deadline
+    raise NotImplementedError("RED 준비: 마감일 검증은 아직 구현하지 않았습니다.")
+E   NotImplementedError: RED 준비: 마감일 검증은 아직 구현하지 않았습니다.
+_________ test_explicit_seoul_time_is_converted_to_utc[late-evening] __________
+tests\unit\test_deadline_validation.py:159: in test_explicit_seoul_time_is_converted_to_utc
+    result = parse_deadline(due_date, due_time)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\domain\assignments.py:27: in parse_deadline
+    raise NotImplementedError("RED 준비: 마감일 검증은 아직 구현하지 않았습니다.")
+E   NotImplementedError: RED 준비: 마감일 검증은 아직 구현하지 않았습니다.
+___________________ test_normal_title_is_returned_unchanged ___________________
+tests\unit\test_title_validation.py:16: in test_normal_title_is_returned_unchanged
+    assert normalize_title("HW6: DEADLINE 개발") == "HW6: DEADLINE 개발"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\domain\assignments.py:22: in normalize_title
+    raise NotImplementedError("RED 준비: 제목 검증은 아직 구현하지 않았습니다.")
+E   NotImplementedError: RED 준비: 제목 검증은 아직 구현하지 않았습니다.
+_______________ test_title_outer_whitespace_is_removed[spaces] ________________
+tests\unit\test_title_validation.py:25: in test_title_outer_whitespace_is_removed
+    assert normalize_title(title) == "HW6 제출"
+           ^^^^^^^^^^^^^^^^^^^^^^
+app\domain\assignments.py:22: in normalize_title
+    raise NotImplementedError("RED 준비: 제목 검증은 아직 구현하지 않았습니다.")
+E   NotImplementedError: RED 준비: 제목 검증은 아직 구현하지 않았습니다.
+__________ test_title_outer_whitespace_is_removed[tabs-and-newline] ___________
+tests\unit\test_title_validation.py:25: in test_title_outer_whitespace_is_removed
+    assert normalize_title(title) == "HW6 제출"
+           ^^^^^^^^^^^^^^^^^^^^^^
+app\domain\assignments.py:22: in normalize_title
+    raise NotImplementedError("RED 준비: 제목 검증은 아직 구현하지 않았습니다.")
+E   NotImplementedError: RED 준비: 제목 검증은 아직 구현하지 않았습니다.
+________________________ test_empty_title_is_rejected _________________________
+tests\unit\test_title_validation.py:30: in test_empty_title_is_rejected
+    normalize_title("")
+app\domain\assignments.py:22: in normalize_title
+    raise NotImplementedError("RED 준비: 제목 검증은 아직 구현하지 않았습니다.")
+E   NotImplementedError: RED 준비: 제목 검증은 아직 구현하지 않았습니다.
+_____________ test_whitespace_only_title_is_rejected[spaces-only] _____________
+tests\unit\test_title_validation.py:40: in test_whitespace_only_title_is_rejected
+    normalize_title(title)
+app\domain\assignments.py:22: in normalize_title
+    raise NotImplementedError("RED 준비: 제목 검증은 아직 구현하지 않았습니다.")
+E   NotImplementedError: RED 준비: 제목 검증은 아직 구현하지 않았습니다.
+____________ test_whitespace_only_title_is_rejected[newline-only] _____________
+tests\unit\test_title_validation.py:40: in test_whitespace_only_title_is_rejected
+    normalize_title(title)
+app\domain\assignments.py:22: in normalize_title
+    raise NotImplementedError("RED 준비: 제목 검증은 아직 구현하지 않았습니다.")
+E   NotImplementedError: RED 준비: 제목 검증은 아직 구현하지 않았습니다.
+__________ test_whitespace_only_title_is_rejected[mixed-whitespace] ___________
+tests\unit\test_title_validation.py:40: in test_whitespace_only_title_is_rejected
+    normalize_title(title)
+app\domain\assignments.py:22: in normalize_title
+    raise NotImplementedError("RED 준비: 제목 검증은 아직 구현하지 않았습니다.")
+E   NotImplementedError: RED 준비: 제목 검증은 아직 구현하지 않았습니다.
+=========================== short test summary info ===========================
+FAILED tests/unit/test_deadline_validation.py::test_valid_calendar_date_is_accepted
+FAILED tests/unit/test_deadline_validation.py::test_invalid_date_format_is_rejected[slash-separated]
+FAILED tests/unit/test_deadline_validation.py::test_invalid_date_format_is_rejected[unpadded-month]
+FAILED tests/unit/test_deadline_validation.py::test_invalid_date_format_is_rejected[unpadded-day]
+FAILED tests/unit/test_deadline_validation.py::test_invalid_date_format_is_rejected[compact-date]
+FAILED tests/unit/test_deadline_validation.py::test_invalid_date_format_is_rejected[missing-year]
+FAILED tests/unit/test_deadline_validation.py::test_invalid_date_format_is_rejected[outer-whitespace]
+FAILED tests/unit/test_deadline_validation.py::test_invalid_date_format_is_rejected[datetime-in-date-field]
+FAILED tests/unit/test_deadline_validation.py::test_leap_day_is_accepted - No...
+FAILED tests/unit/test_deadline_validation.py::test_impossible_calendar_date_is_rejected[non-leap-february]
+FAILED tests/unit/test_deadline_validation.py::test_impossible_calendar_date_is_rejected[month-thirteen]
+FAILED tests/unit/test_deadline_validation.py::test_impossible_calendar_date_is_rejected[april-thirty-one]
+FAILED tests/unit/test_deadline_validation.py::test_impossible_calendar_date_is_rejected[month-zero]
+FAILED tests/unit/test_deadline_validation.py::test_invalid_time_is_rejected[hour-twenty-four]
+FAILED tests/unit/test_deadline_validation.py::test_invalid_time_is_rejected[minute-sixty]
+FAILED tests/unit/test_deadline_validation.py::test_invalid_time_is_rejected[second-sixty]
+FAILED tests/unit/test_deadline_validation.py::test_invalid_time_is_rejected[unpadded-hour]
+FAILED tests/unit/test_deadline_validation.py::test_invalid_time_is_rejected[empty-time]
+FAILED tests/unit/test_deadline_validation.py::test_invalid_time_is_rejected[fractional-seconds]
+FAILED tests/unit/test_deadline_validation.py::test_invalid_time_is_rejected[offset-suffix]
+FAILED tests/unit/test_deadline_validation.py::test_invalid_time_is_rejected[outer-whitespace]
+FAILED tests/unit/test_deadline_validation.py::test_minute_precision_uses_zero_seconds
+FAILED tests/unit/test_deadline_validation.py::test_second_precision_is_preserved
+FAILED tests/unit/test_deadline_validation.py::test_date_only_deadline_uses_end_of_seoul_day
+FAILED tests/unit/test_deadline_validation.py::test_none_time_is_date_only - ...
+FAILED tests/unit/test_deadline_validation.py::test_explicit_seoul_time_is_converted_to_utc[midnight-crosses-utc-year]
+FAILED tests/unit/test_deadline_validation.py::test_explicit_seoul_time_is_converted_to_utc[late-evening]
+FAILED tests/unit/test_title_validation.py::test_normal_title_is_returned_unchanged
+FAILED tests/unit/test_title_validation.py::test_title_outer_whitespace_is_removed[spaces]
+FAILED tests/unit/test_title_validation.py::test_title_outer_whitespace_is_removed[tabs-and-newline]
+FAILED tests/unit/test_title_validation.py::test_empty_title_is_rejected - No...
+FAILED tests/unit/test_title_validation.py::test_whitespace_only_title_is_rejected[spaces-only]
+FAILED tests/unit/test_title_validation.py::test_whitespace_only_title_is_rejected[newline-only]
+FAILED tests/unit/test_title_validation.py::test_whitespace_only_title_is_rejected[mixed-whitespace]
+34 failed in 0.61s
