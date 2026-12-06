@@ -1,6 +1,6 @@
 # 사용자 외부 설정과 실제 배포 증빙 절차
 
-아래는 준비한 명령과 절차이며 에이전트가 실행한 원격 작업이 아니다. 원격 저장소 생성·push·PR 병합·원격 배포·계정 설정은 별도 승인 전까지 수행하지 않는다. 기능 확장 없이 남은 평가 증거만 채운다.
+아래는 준비한 명령과 절차이며 에이전트가 실행한 원격 작업이 아니다. 원격 저장소 생성·push·PR 병합·원격 배포·계정 설정은 별도 승인 전까지 수행하지 않는다. 프로젝트 연결 설정과 미검증 배포 절차를 설명한다.
 
 ## 1. ChatKHU 키와 실제 model
 
@@ -50,7 +50,7 @@ GitHub 웹에서 main을 base, feat/assignment-validation을 compare로 PR을 �
 gh pr create --base main --head feat/assignment-validation --title 'feat: build DEADLINE assignment management MVP' --body-file docs/pull-request.md
 ```
 
-필수 test 체크를 확인하고 검토·별도 승인 뒤 main에 병합한다. 실제 Repository/병합 PR URL은 아직 없으므로 제출 문서에서 미완료다.
+필수 test 체크를 확인하고 검토·별도 승인 뒤 main에 병합한다. 실제 Repository/병합 PR URL은 아직 확보하지 않았다.
 
 ## 3. Docker Hub와 GitHub 설정 이름
 

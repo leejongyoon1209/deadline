@@ -1,6 +1,6 @@
-# 로컬 MVP 검증 및 제출 현황
+# 로컬 MVP 검증 현황
 
-## 최신 Docker·제출 검증
+## 최신 Docker 검증
 
 실제 이미지 빌드·비루트 실행·교체 영속성·격리 Health 실패 rollback을 완료했다. Windows 82 passed, Linux 테스트 이미지 82 passed를 확인했다. 연결 설정을 비운 컨테이너의 예시 3건은 calls=0, fallbacks=3이며 실제 LLM 실호출은 미실시다. 자세한 결과는 [Docker 기록](docker-validation.md)과 docker-validation.json, fallback-docker.json에 있다.
 
@@ -52,14 +52,8 @@ TDD의 실제 단계별 결과·커밋 SHA는 tdd.md에 있다. 초기 인터페
 | Agent | AGENTS·사전 설계·세 실제 리뷰·회귀와 fix | 없음(각 리뷰 검증 한계는 별도 명시) |
 | GitHub | feature branch와 로컬 커밋 | 저장소 URL·push·PR 리뷰·main 병합 |
 
-## 제출 확인표
-
-준비: 소스·테스트·README·AGENTS·사전 설계/계획·TDD 기록·로컬 화면·리뷰/수정 이력·2페이지 보고서.
+## 남은 외부 검증
 
 미확보: 실제 Repository/병합 PR 링크, 다른 사람의 실행 기록, 실제 ChatKHU 공지 비교, 원격 배포 차단/성공 화면이다. 로컬 Docker 데이터 유지·실제 복구는 추가 확인했다.
-
-ZIP은 StudentID_Name_HW6.zip 초안으로 만들고 실제 학번·이름은 사용자 확인 후 확정한다. 비밀·.env·DB·.venv·.git·Runner·캐시·artifacts를 제외하고 압축 목록을 검사한다. 이 초안을 외부 증빙이 모두 채워진 최종 제출물이라고 주장하지 않는다.
-
-72c1077 스냅샷의 ZIP을 새 임시 디렉터리에 풀어 실제로 전체 82 passed(1.83초)를 확인했다. 압축 엔트리 71개(추적 파일 69개와 실제 이력/제출 설명 2개), 무결성 정상, 금지 경로 0개였다. 같은 개발 가상환경을 사용한 로컬 재현이므로 타인의 깨끗한 환경 실행으로 주장하지 않는다. 이 기록 추가 후 ZIP을 다시 생성한다.
 
 이번 검증에서는 기존 기능·테스트를 수정하지 않았다. 기존 TDD/리뷰 이력은 그대로 유지한다. 외부 설정과 실제 배포 증거 절차는 docs/external-setup.md에 있다.

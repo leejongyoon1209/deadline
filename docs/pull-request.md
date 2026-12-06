@@ -8,4 +8,4 @@
 
 남은 외부 검증: 실제 ChatKHU 키·model·공지 실행, Runner·Docker Hub·원격 main workflow 배포 차단/성공 화면, 다른 사용자의 실행. 원격 생성·push·PR·병합은 아직 하지 않았다. 각 미실시 항목을 성공 증거로 제시하지 않는다.
 
-증거: docs/evidence/tdd.md, verification.md, docs/reviews/results.md, docs/deployment.md, output/pdf/HW6_report.pdf.
+증거: docs/evidence/tdd.md, verification.md, docs/reviews/results.md, docs/deployment.md.

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="34" skipped="0" tests="34" time="0.578" timestamp="2026-12-06T00:17:48.300974+09:00" hostname="gram_16_ong"><testcase classname="tests.unit.test_deadline_validation" name="test_valid_calendar_date_is_accepted" time="0.001"><failure message="NotImplementedError: RED 준비: 마감일 검증은 아직 구현하지 않았습니다.">tests\unit\test_deadline_validation.py:24: in test_valid_calendar_date_is_accepted
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="34" skipped="0" tests="34" time="0.578" timestamp="2026-12-06T00:17:48.300974+09:00" hostname="redacted"><testcase classname="tests.unit.test_deadline_validation" name="test_valid_calendar_date_is_accepted" time="0.001"><failure message="NotImplementedError: RED 준비: 마감일 검증은 아직 구현하지 않았습니다.">tests\unit\test_deadline_validation.py:24: in test_valid_calendar_date_is_accepted
     result = parse_deadline("2026-12-10", "12:00")
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 app\domain\assignments.py:27: in parse_deadline

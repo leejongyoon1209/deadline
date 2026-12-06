@@ -1,90 +1,174 @@
 # DEADLINE
 
-공지사항을 검토 가능한 과제 후보로 바꾸는 개인용 과제·일정 관리 MVP다. **실제 작동하는 로컬 서비스**를 구현했다. 과목명, 마감·D-day·진행률, 제출 완료와 운영 통계를 한 대시보드에서 관리한다.
+## 서비스 소개
 
-![실제 로컬 실행 화면](docs/evidence/dashboard.jpg)
+공지사항을 과제로 정리하고 마감과 진행 상황을 관리하는 개인용 웹 서비스입니다. AI가 공지에서 과제 후보를 추출하면 사용자가 원문 근거를 확인하고 수정한 뒤 등록합니다. API 연결 설정이 없어도 규칙 기반 Fallback과 직접 등록으로 사용할 수 있습니다.
 
-화면의 두 과제는 기능 검증용 비민감 예시다. 실제 교수 공지나 실제 LLM 성공 사례가 아니다.
+## 주요 기능
 
-## 빠른 실행
+- 공지 텍스트에서 제목·과목명·마감일·제출 방법·요구사항 추출
+- 원문 근거 확인, 후보 수정 및 명시적 등록
+- 과제 등록·조회·수정·삭제와 선택 과목명 표시
+- 마감 상태, D-day, 마감일순 정렬 및 제출 완료 관리
+- 체크리스트 추가·수정·삭제와 진행률 표시
+- LLM 호출·실패·검증 제외·Fallback 통계의 SQLite 저장
+- DB 상태와 배포 버전을 확인하는 `/health`
 
-확인 환경: Windows / Python 3.13.5. 새 가상환경에서 설치한다.
+로그인과 다중 사용자는 지원하지 않습니다. 로컬 또는 접근이 통제된 개인 환경에서 사용하세요.
+
+## 실행 화면
+
+![DEADLINE 대시보드](docs/evidence/dashboard.jpg)
+
+화면의 과제는 기능 검증용 예시입니다. 실제 LLM 호출 성공 사례를 나타내지 않습니다. [Docker 실행 화면](docs/evidence/docker-service.jpg)과 [분석 결과 검토 화면](docs/evidence/review-screen.jpg)도 확인할 수 있습니다.
+
+## 기술 스택
+
+| 영역 | 기술 |
+|---|---|
+| Backend | Python 3.13, FastAPI |
+| Frontend | HTML, CSS, JavaScript |
+| Database | SQLite |
+| LLM | ChatKHU OpenAI-compatible API, httpx |
+| Testing | pytest, FastAPI TestClient, httpx MockTransport |
+| Deployment | Docker, Compose, GitHub Actions, Windows Self-hosted Runner 설정 |
+
+## 설치 및 실행
+
+Python 3.13 환경에서 저장소 루트 기준으로 실행합니다.
+
+### Windows PowerShell
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8016
 ```
 
-[로컬 대시보드](http://127.0.0.1:8016)와 [Health](http://127.0.0.1:8016/health)를 연다. 다른 포트를 사용하려면 `--port`를 바꾼다. Linux/macOS에서는 `.venv/bin/python`을 사용하되 별도 사람의 재현 검증은 아직 미실시다. 로컬 가상환경 재생성·설치 검증과 타인의 실행은 구분한다.
+### Linux / macOS
 
-기본 DB는 `data/deadline.sqlite3`다. `DATABASE_PATH` 환경 변수로 변경할 수 있다. `.env`를 로컬 앱이 자동으로 읽지는 않는다. 운영 설정은 프로세스 환경 변수로 주입한다. Compose는 `.env`의 치환 값을 사용할 수 있다. 환경 변수 `DEPLOYED_COMMIT`이 없으면 Health는 `local-unverified`로 표시한다.
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8016
+```
 
-## 사용 흐름
+[대시보드](http://127.0.0.1:8016)와 [Health](http://127.0.0.1:8016/health)를 엽니다. 포트가 사용 중이면 `--port`를 변경하세요. Windows와 Linux Docker 환경에서 검증했으며 macOS 실행은 미검증입니다.
 
-1. 공지를 붙여 넣거나 예시 입력을 누른다.
-2. 분석 결과의 원문·근거와 날짜를 확인하고 수정한다. 과목명은 선택이다.
-3. 확인하고 등록을 누른 뒤에만 과제가 저장된다. 직접 등록도 가능하다.
-4. 체크리스트·진행률·제출 완료를 관리하고 과제를 수정·삭제한다.
-5. LLM 운영 통계에서 호출·실패·검증 제외·Fallback을 확인한다.
+기본 DB는 `data/deadline.sqlite3`에 생성됩니다. 앱 import만으로 DB를 만들지 않고 애플리케이션 팩토리 실행 시 초기화합니다.
 
-Fallback의 첫 줄 제목 등은 후보이므로 반드시 확인한다. 연도·마감이 불확실하면 직접 입력한다. 여러 날짜 또는 지원하지 않는 명시적 시간대는 자동 확정하지 않는다. 삭제에는 복원 기능이 없으므로 개인 데이터를 주의해서 관리한다.
+## 환경 변수
 
-## 핵심 규칙
+| 변수 | 용도 | 기본값 또는 미설정 동작 |
+|---|---|---|
+| `FACTCHAT_API_KEY` | ChatKHU 인증 키 | 없으면 Fallback |
+| `CHATKHU_BASE_URL` | OpenAI 호환 API base URL | 없으면 Fallback |
+| `CHATKHU_MODEL` | 계정에서 사용 가능한 텍스트 model ID | 기본 model 없음, 미설정 시 Fallback |
+| `DATABASE_PATH` | SQLite 파일 경로 | `data/deadline.sqlite3` |
+| `DEPLOYED_COMMIT` | Health에 표시할 배포 commit SHA | `local-unverified` |
+| `TZ` | 컨테이너 기본 시간대 | Compose에서 `Asia/Seoul` |
+
+형식은 [.env.example](.env.example)을 참고하세요. 로컬 앱은 프로세스 환경 변수를 사용하며 `.env`를 자동으로 읽지 않습니다. Compose는 `.env` 값을 치환에 사용할 수 있습니다. 실제 키와 `.env`는 Git에 추가하지 마세요.
+
+공개 제공사 문서의 base URL은 `https://factchat-cloud.mindlogic.ai/v1/gateway`입니다. 계정의 모델 목록에서 실제 `id`를 확인하고 사용하세요. [API 개요](https://docs.mindlogic.ai/docs/khu/api-gateway/getting-started/overview), [인증](https://docs.mindlogic.ai/docs/general/api-gateway/getting-started/authentication), [모델 목록](https://docs.mindlogic.ai/docs/general/api-gateway/getting-started/models)을 참고하세요.
+
+## 핵심 업무 규칙
 
 | 항목 | 동작 |
 |---|---|
 | 제목 | 앞뒤 공백 제거, 빈 값 거부 |
-| 날짜·시각 | YYYY-MM-DD / HH:MM / HH:MM:SS, 실제 달력 검증 |
-| 날짜만 입력 | 서울 당일 23:59:59.999999까지 |
-| 기한 초과 | 현재 시각이 마감 시각보다 클 때 |
+| 과목명 | 선택 입력, 빈 값은 미지정 |
+| 날짜·시각 | `YYYY-MM-DD`, `HH:MM` 또는 `HH:MM:SS`, 실제 달력 검증 |
+| 날짜만 있는 마감 | 서울 기준 당일 `23:59:59.999999` |
+| 분 단위 시각 | 초와 마이크로초를 0으로 처리 |
+| 기한 초과 | 미완료이며 현재 시각이 마감 시각보다 클 때 |
 | 마감 임박 | 미완료이며 남은 시간 0~72시간, 양 끝 포함 |
-| 완료 | 제출 완료 표시가 우선, 체크리스트 100%와 별개 |
-| D-day | 서울 달력 날짜 차이 |
-| 정렬 | 미완료 먼저, 마감·ID 순 |
-| 진행률 | 완료/전체, 빈 목록 0%, 표시 정수 버림 |
+| 제출 완료 | 마감일보다 우선하며 체크리스트 100%와 별개 |
+| D-day | 서울 기준 달력 날짜 차이 |
+| 정렬 | 미완료 먼저, 마감 시각·ID 순 |
+| 진행률 | 완료 항목/전체 항목, 빈 목록 0%, 화면 백분율은 정수 버림 |
 
-## LLM과 Fallback
+입력·표시는 `Asia/Seoul`, 시각 저장은 UTC를 사용합니다. 현재 시각이 필요한 도메인 함수는 시간대가 있는 `now`를 인자로 받습니다.
 
-필수 설정은 `FACTCHAT_API_KEY`, `CHATKHU_BASE_URL`, `CHATKHU_MODEL`이다. 키·모델이 없으면 Fallback으로 실행 가능하다. 키를 채팅·코드·커밋에 넣지 않는다.
+## LLM 응답 검증 및 Fallback
 
-제공사 공개 문서에서 OpenAI 호환 base URL `https://factchat-cloud.mindlogic.ai/v1/gateway`와 Chat Completions 형식을 확인했다. 사용자 학교 계정에 적용되는 키와 사용 가능한 model ID는 아직 확인하지 못했다. [제공사 개요](https://docs.mindlogic.ai/docs/khu/api-gateway/getting-started/overview), [API 계약](https://docs.mindlogic.ai/docs/general/api-gateway/reference/chat-completions), [모델 확인](https://docs.mindlogic.ai/docs/general/api-gateway/getting-started/models)을 참고한다. 임의의 기본 model을 설정하지 않는다.
+LLM은 공지의 정보를 구조화하는 데만 사용합니다. 상태·D-day·진행률은 Python이 계산합니다.
 
-LLM 응답의 JSON·필드·원문 인용·값·날짜를 Python으로 검증한다. 중복 요구사항은 제거한다. JSON 구문 오류만 한 번 재시도하며 호출 실패 시 Fallback을 사용한다. 시간대 변환·상태·진행률은 Python이 계산한다. 실제 키 미설정으로 실호출 3~5건 비교는 미실시다. 검증 방법과 남은 증거는 [실행 기록](docs/evidence/verification.md)에 있다.
+1. JSON 구문과 필드 구조를 검사합니다.
+2. 인용 근거가 원문에 존재하고 값이 그 근거에서 확인되는지 검사합니다.
+3. 날짜·시각을 검증하고 중복 체크리스트를 제거합니다.
+4. 연도 누락·여러 날짜·지원하지 않는 명시적 시간대는 임의로 확정하지 않습니다.
+5. JSON 구문 오류만 한 번 재시도합니다. 키·설정 누락이나 호출 실패 시 규칙 기반 Fallback을 사용합니다.
+6. 결과는 후보로 표시하며 사용자가 확인하고 등록하기 전에는 과제를 저장하지 않습니다.
 
-## 테스트와 TDD
+Fallback은 명시적 날짜와 목록 표현 등을 찾습니다. 제목이나 과목명 등 불확실한 후보는 원문과 비교해 수정하세요.
+
+Mock과 실제 키 없는 Docker 환경의 Fallback을 검증했습니다. 실제 ChatKHU 인증 호출과 계정별 model 접근은 아직 미검증입니다. [검증 기록](docs/evidence/verification.md)을 참고하세요.
+
+## 테스트 실행 및 TDD
+
+개발 의존성을 설치하고 전체 테스트를 실행합니다.
 
 ```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-82개 테스트 통과를 확인했다. 기존 첫 34개 테스트는 변경하지 않았다. 테스트는 가짜 provider·httpx MockTransport·임시 SQLite·프로세스 내부 TestClient를 사용한다. 실제 LLM과 외부 네트워크를 호출하지 않는다. Starlette/AnyIO의 비차단 deprecation warning 1건이 있으며 현재 의존성을 고정했다.
+Linux/macOS에서는 `.venv/bin/python`을 사용합니다. 기록된 최근 검증은 Windows와 Linux 테스트 컨테이너에서 각각 **82개 통과**이며, Starlette/AnyIO deprecation warning 1건이 있습니다.
 
-[실제 RED/GREEN·커밋 대응](docs/evidence/tdd.md), [규칙·테스트 표](docs/evidence/verification.md), [실제 리뷰](docs/reviews/results.md)를 참고한다. 테스트와 구현은 별도 커밋이며 review 회귀 테스트도 수정 전에 커밋했다.
+단위 테스트는 순수 로직을, 통합 테스트는 임시 SQLite와 프로세스 내부 API를 검사합니다. 외부 호출은 주입한 가짜 함수와 MockTransport로 대체하며 일반 pytest에서 실제 LLM을 호출하지 않습니다.
 
-## Docker와 접근 제한
+핵심 기능은 실패 테스트 → RED 확인 → `test:` 커밋 → 최소 구현 → 전체 GREEN → `feat:`/`fix:` 커밋 순서로 개발했습니다. [TDD 이력](docs/evidence/tdd.md), [규칙·테스트 대응표](docs/evidence/verification.md), [리뷰·수정 기록](docs/reviews/results.md), [AGENTS.md](AGENTS.md)를 확인할 수 있습니다.
 
-```powershell
+## Docker 및 CI/CD
+
+### Docker Compose
+
+```bash
 docker compose up -d --build
 docker compose ps
 ```
 
-기본 Compose 접속 주소는 [127.0.0.1:8000](http://127.0.0.1:8000)이다. 로컬 Uvicorn과 포트가 다르다. Compose 이름을 명시해 한글 폴더에서도 구성 검사를 통과했다. `deadline-hw6-data` Volume이 DB를 보관한다. `docker compose down -v`는 데이터를 삭제하므로 재배포 절차에서 사용하지 않는다.
+기본 주소는 [127.0.0.1:8000](http://127.0.0.1:8000)입니다. 기존 서비스의 포트·컨테이너 이름과 충돌하지 않는지 먼저 확인하세요. `deadline-hw6-data` Volume이 `/data/deadline.sqlite3`를 보관합니다. 데이터 유지가 필요하면 `docker compose down -v`를 사용하지 마세요.
 
-실제 Docker 빌드·컨테이너 실행·교체 후 Volume 데이터 유지·격리된 unhealthy 후보의 이전 컨테이너 복구를 검증했다. 현재 검증 서비스는 [127.0.0.1:18860](http://127.0.0.1:18860)에서 실행 중이다. Windows와 Linux 테스트 컨테이너 모두 82개 테스트가 통과했다. [실제 Docker 기록](docs/evidence/docker-validation.md)을 참고한다. Docker Hub·GitHub 원격 배포는 아직 미검증이다. 기존 HW3 Runner는 다른 저장소에 등록되어 있으며 현재 로컬 서비스/프로세스가 조회되지 않았다.
+로컬 Docker에서 이미지 빌드·비루트 실행·컨테이너 교체 후 Volume 유지·격리된 Health 실패 롤백을 검증했습니다. [Docker 검증 기록](docs/evidence/docker-validation.md)에 범위와 한계를 기록했습니다.
 
-서비스에는 로그인 기능이 없다. 호스트 게시 주소를 loopback으로 제한하고 원격 개인 접속은 SSH 터널 또는 통제된 VPN을 사용한다. 공개 인터넷에 무인증으로 노출하지 않는다. 사용자 텍스트는 DOM textContent로 표시하고 SQL 값은 매개변수화한다. 변경 요청의 Origin과 JSON 형식을 검사한다.
+### GitHub Actions
 
-## GitHub와 배포
+`.github/workflows/deploy.yml`은 PR 테스트와 main의 `test → build → deploy` 의존성을 구성합니다. build는 test, deploy는 build의 성공이 필요합니다. 배포 설정은 Docker Hub와 Windows/X64 Self-hosted Runner를 사용합니다.
 
-현재 feature branch는 `feat/assignment-validation`이다. 원격 저장소 생성·push·PR·병합은 수행하지 않았다. 저장소와 PR 링크는 승인 후 실제 값으로 추가한다.
+| 설정 종류 | 이름 |
+|---|---|
+| GitHub Secrets | `DOCKERHUB_TOKEN`, `FACTCHAT_API_KEY` |
+| GitHub Variables | `DOCKERHUB_IMAGE`, `DOCKERHUB_USERNAME`, `CHATKHU_BASE_URL`, `CHATKHU_MODEL` |
+| GitHub Environment | `personal-hw6` |
 
-workflow는 PR의 test와 main의 test→build→deploy를 구성한다. test 실패는 needs로 실제 build/deploy를 막는다. 배포는 Windows Self-hosted Runner용이며 API 키는 deploy에만 전달한다. main 병합 후 정상 배포를 수행한다. 실제 차단·성공 화면은 아직 없으며 브랜치 조건만으로 skip된 화면을 증거로 사용하지 않는다.
+API 키는 test/build에 전달하지 않고 deploy에서 주입합니다. 이미지 revision과 `/health`의 DB·commit SHA를 검사하며, 새 버전이 실패하면 이전 컨테이너·설정으로 복구합니다. 원격 Actions 실행·Docker Hub 인증·실제 원격 배포는 아직 미검증입니다. [배포 구성](docs/deployment.md)과 [외부 설정 안내](docs/external-setup.md)를 참고하세요.
 
-## 문서와 제출
+로그인 기능이 없으므로 호스트 포트는 loopback에만 게시합니다. 원격 접속은 SSH 터널 또는 통제된 VPN을 사용하고 공개 인터넷에 무인증으로 노출하지 마세요.
 
-- [AGENTS](AGENTS.md), [개발 전 설계](docs/design.md), [자율 개발 계획](docs/plan.md)
-- [실행 검증 및 남은 작업](docs/evidence/verification.md), [배포](docs/deployment.md), [사용자 외부 설정 명령](docs/external-setup.md)
-- [2페이지 보고서](output/pdf/HW6_report.pdf)
+## 프로젝트 구조
 
-다른 사용자의 README 실행, 실제 LLM, Docker Hub·원격 CI/CD, Repository·병합 PR 링크는 외부 확인이 남았다. 로컬 Docker 실검증은 완료했다. 제출 ZIP은 실제 학번·이름을 확인한 후 파일명을 확정해야 한다. .env·키·개인 DB·.git·.venv·Runner·캐시는 제출하지 않는다.
+```text
+app/
+  main.py              # FastAPI 팩토리와 HTTP API
+  deployment.py        # Health·SHA 기반 배포와 복구
+  domain/              # 입력·상태·D-day·진행률·추출 검증
+  adapters/            # SQLite 저장소와 ChatKHU 클라이언트
+  static/              # HTML·CSS·JavaScript 대시보드
+tests/
+  unit/                # 순수 로직과 Mock 응답
+  integration/         # 임시 DB·API·화면 진입
+  deployment/          # 배포 제어와 workflow 검사
+docs/
+  design.md            # 개발 전 설계
+  plan.md              # 개발 계획
+  evidence/            # 실제 검증·TDD 기록
+  reviews/             # 서브에이전트 리뷰와 수정
+.github/workflows/     # CI/CD
+Dockerfile
+compose.yaml
+requirements.txt
+requirements-dev.txt
+AGENTS.md
+```

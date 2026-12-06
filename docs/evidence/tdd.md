@@ -1,5 +1,7 @@
 # 자율 개발 TDD 실제 기록
 
+공개 문서 정리 시 JUnit 5개의 hostname을 redacted로 익명화하고 줄 끝을 LF로 정리했다. XML로 해석한 테스트명·입력·결과·건수·시간은 동일하며 커밋 SHA도 유지했다. 원본은 Git에서 제외된 로컬 artifacts/publication-originals/에 보존했다. 상세 범위는 [공개 파일 점검](../publication-audit.md)에 있다.
+
 명령: `.venv/Scripts/python -X utf8 -m pytest -q --tb=short --color=no --junitxml=artifacts/latest-pytest.xml`
 
 테스트와 구현 커밋을 분리한다. 표의 SHA는 해당 결과 후 생성한 실제 로컬 커밋이다. 초기 34건의 상세 기록은 step1-red.md와 step1-green.md에 있다.

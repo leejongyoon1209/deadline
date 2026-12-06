@@ -4,7 +4,7 @@
 
 Docker Engine 29.8.2에서 실제 빌드·비루트 컨테이너 실행·교체 후 Volume 유지·격리된 unhealthy 후보의 실제 rollback을 확인했다. 검증 URL은 http://127.0.0.1:18860 이며 상세한 식별자와 범위는 [Docker 기록](evidence/docker-validation.md)에 있다. Windows와 Linux 테스트 컨테이너 모두 82개가 통과했다. Docker Hub registry pull/push와 GitHub 원격 배포는 아직 미실시다. 로컬 검증에서는 이미 빌드한 이미지를 사용해 pull만 생략했다.
 
-HW3 후보는 `C:\Users\bidak\오픈소스 과제\오픈소스2\upload`다. Windows Self-hosted 설정·Runner 폴더·성공 CI 뒤 CD·Health/rollback 표현을 확인했다. 현재 온라인 상태·권한·새 저장소 사용 가능 여부는 미확인이다. 기존 서비스를 변경하거나 Runner를 재등록하지 않았다.
+기존 HW3 작업 디렉터리에서 배포 구성을 읽기 전용으로 조사했다. Windows Self-hosted 설정·Runner 폴더·성공 CI 뒤 CD·Health/rollback 표현을 확인했다. 현재 온라인 상태·권한·새 저장소 사용 가능 여부는 미확인이다. 기존 서비스를 변경하거나 Runner를 재등록하지 않았다.
 
 ## 구성
 
